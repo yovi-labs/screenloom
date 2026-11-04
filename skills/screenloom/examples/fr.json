@@ -1,0 +1,70 @@
+{
+  "brand": {
+    "name": "Screenloom sample",
+    "logo": "../assets/icon-dark.svg",
+    "colors": {
+      "background": "#11243B",
+      "ink": "#F6F8F2",
+      "muted": "#BBD1D4",
+      "accent": "#62F5C4"
+    }
+  },
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fonts": {
+    "files": [
+      "fonts/NotoSans.ttf",
+      "fonts/NotoNaskhArabic.ttf"
+    ],
+    "family": "Noto Sans",
+    "loadSystemFonts": false
+  },
+  "sourceVersion": "Included sample notebook 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
+  "locales": {
+    "fr": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Capture réelle · Exemple inclus",
+      "appLanguageNotice": "Application en anglais uniquement"
+    }
+  },
+  "slides": [
+    {
+      "id": "write",
+      "locales": {
+        "fr": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "FAITES PLACE À UNE IDÉE",
+          "title": [
+            "Saisissez une idée.",
+            "Gardez le fil."
+          ],
+          "subtitle": [
+            "Rédigez une note dans un espace épuré."
+          ]
+        }
+      }
+    },
+    {
+      "id": "saved",
+      "locales": {
+        "fr": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "ENREGISTREZ SUR CET APPAREIL",
+          "title": [
+            "Un clic.",
+            "Une idée conservée."
+          ],
+          "subtitle": [
+            "Enregistrez et retrouvez votre note."
+          ]
+        }
+      }
+    }
+  ]
+}

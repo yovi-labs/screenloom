@@ -1,0 +1,10 @@
+node_modules/
+output/
+artifacts/
+.env
+.env.*
+*.log
+*.pem
+*.key
+.DS_Store
+Thumbs.db

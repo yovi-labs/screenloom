@@ -1,0 +1,69 @@
+{
+  "brand": {
+    "name": "Screenloom sample",
+    "logo": "../assets/icon-dark.svg",
+    "colors": {
+      "background": "#11243B",
+      "ink": "#F6F8F2",
+      "muted": "#BBD1D4",
+      "accent": "#62F5C4"
+    }
+  },
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fonts": {
+    "files": [
+      "fonts/NotoSans.ttf",
+      "fonts/NotoNaskhArabic.ttf"
+    ],
+    "family": "Noto Sans",
+    "loadSystemFonts": false
+  },
+  "sourceVersion": "Included sample notebook 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
+  "locales": {
+    "en": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Real capture · Included sample app"
+    }
+  },
+  "slides": [
+    {
+      "id": "write",
+      "locales": {
+        "en": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "MAKE ROOM FOR AN IDEA",
+          "title": [
+            "Catch the thought.",
+            "Keep it close."
+          ],
+          "subtitle": [
+            "Write a note in a simple, quiet space."
+          ]
+        }
+      }
+    },
+    {
+      "id": "saved",
+      "locales": {
+        "en": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "SAVE ON THIS DEVICE",
+          "title": [
+            "One click.",
+            "A note to keep."
+          ],
+          "subtitle": [
+            "Save locally and return to your words."
+          ]
+        }
+      }
+    }
+  ]
+}

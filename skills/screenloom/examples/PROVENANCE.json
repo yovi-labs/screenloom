@@ -1,0 +1,28 @@
+{
+  "capturedApp": "Included sample notebook",
+  "captureMethod": "Browser UI interaction and clipped screenshot, not raster UI reconstruction",
+  "captureViewport": [
+    390,
+    760
+  ],
+  "supportedAppLanguages": [
+    "en"
+  ],
+  "marketingLanguages": [
+    "en",
+    "fr",
+    "ar"
+  ],
+  "fontSources": [
+    "https://github.com/google/fonts/tree/main/ofl/notosans",
+    "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
+  ],
+  "captures": {
+    "write.png": {
+      "sha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d"
+    },
+    "saved.png": {
+      "sha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7"
+    }
+  }
+}

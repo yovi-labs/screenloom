@@ -1,0 +1,390 @@
+{
+  "generatedAt": "2026-11-04T17:56:03.145Z",
+  "dimensions": [
+    1080,
+    1920
+  ],
+  "sourceVersion": "Included sample notebook 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
+  "captureOrientationNormalized": true,
+  "languages": {
+    "en": [
+      {
+        "file": "en/en-01-write.png",
+        "slide": "write",
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "Catch the thought.",
+          "Keep it close."
+        ],
+        "subtitle": [
+          "Write a note in a simple, quiet space."
+        ],
+        "source": "captures/write.png",
+        "sourceDimensions": [
+          390,
+          760
+        ],
+        "sourceSha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 390,
+          "height": 760
+        },
+        "screenBox": {
+          "left": 209.01315789473682,
+          "top": 574,
+          "width": 661.9736842105264,
+          "height": 1290.0000000000002
+        },
+        "sha256": "ec47afc7c2850903df48edcf53a2330e0da0519783429df9f789f0e7cd8fbb21",
+        "textSizes": [
+          {
+            "label": "brand",
+            "size": 39
+          },
+          {
+            "label": "sequence",
+            "size": 25
+          },
+          {
+            "label": "kicker",
+            "size": 25
+          },
+          {
+            "label": "title-1",
+            "size": 94
+          },
+          {
+            "label": "title-2",
+            "size": 94
+          },
+          {
+            "label": "subtitle-1",
+            "size": 33
+          },
+          {
+            "label": "footer",
+            "size": 20
+          }
+        ]
+      },
+      {
+        "file": "en/en-02-saved.png",
+        "slide": "saved",
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "One click.",
+          "A note to keep."
+        ],
+        "subtitle": [
+          "Save locally and return to your words."
+        ],
+        "source": "captures/saved.png",
+        "sourceDimensions": [
+          390,
+          760
+        ],
+        "sourceSha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 390,
+          "height": 760
+        },
+        "screenBox": {
+          "left": 209.01315789473682,
+          "top": 574,
+          "width": 661.9736842105264,
+          "height": 1290.0000000000002
+        },
+        "sha256": "cbcee39c68945fc50153108e96d68edec15c2e332be5215125d5033e40259b4a",
+        "textSizes": [
+          {
+            "label": "brand",
+            "size": 39
+          },
+          {
+            "label": "sequence",
+            "size": 25
+          },
+          {
+            "label": "kicker",
+            "size": 25
+          },
+          {
+            "label": "title-1",
+            "size": 94
+          },
+          {
+            "label": "title-2",
+            "size": 94
+          },
+          {
+            "label": "subtitle-1",
+            "size": 33
+          },
+          {
+            "label": "footer",
+            "size": 20
+          }
+        ]
+      }
+    ],
+    "fr": [
+      {
+        "file": "fr/fr-01-write.png",
+        "slide": "write",
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "Saisissez une idée.",
+          "Gardez le fil."
+        ],
+        "subtitle": [
+          "Rédigez une note dans un espace épuré."
+        ],
+        "source": "captures/write.png",
+        "sourceDimensions": [
+          390,
+          760
+        ],
+        "sourceSha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 390,
+          "height": 760
+        },
+        "screenBox": {
+          "left": 209.01315789473682,
+          "top": 574,
+          "width": 661.9736842105264,
+          "height": 1290.0000000000002
+        },
+        "sha256": "90b0e638c89ecf0a7e334076c3f4e7cede0e39deb6e076cbdbd22be77ba09b3d",
+        "textSizes": [
+          {
+            "label": "brand",
+            "size": 39
+          },
+          {
+            "label": "sequence",
+            "size": 25
+          },
+          {
+            "label": "kicker",
+            "size": 25
+          },
+          {
+            "label": "title-1",
+            "size": 94
+          },
+          {
+            "label": "title-2",
+            "size": 94
+          },
+          {
+            "label": "subtitle-1",
+            "size": 33
+          },
+          {
+            "label": "footer",
+            "size": 20
+          }
+        ]
+      },
+      {
+        "file": "fr/fr-02-saved.png",
+        "slide": "saved",
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "Un clic.",
+          "Une idée conservée."
+        ],
+        "subtitle": [
+          "Enregistrez et retrouvez votre note."
+        ],
+        "source": "captures/saved.png",
+        "sourceDimensions": [
+          390,
+          760
+        ],
+        "sourceSha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 390,
+          "height": 760
+        },
+        "screenBox": {
+          "left": 209.01315789473682,
+          "top": 574,
+          "width": 661.9736842105264,
+          "height": 1290.0000000000002
+        },
+        "sha256": "9187f3c7707242e18a3d7ff0c65b6d0a3433251bef516d6eb1f0ef5f414efd14",
+        "textSizes": [
+          {
+            "label": "brand",
+            "size": 39
+          },
+          {
+            "label": "sequence",
+            "size": 25
+          },
+          {
+            "label": "kicker",
+            "size": 25
+          },
+          {
+            "label": "title-1",
+            "size": 94
+          },
+          {
+            "label": "title-2",
+            "size": 94
+          },
+          {
+            "label": "subtitle-1",
+            "size": 33
+          },
+          {
+            "label": "footer",
+            "size": 20
+          }
+        ]
+      }
+    ],
+    "ar": [
+      {
+        "file": "ar/ar-01-write.png",
+        "slide": "write",
+        "direction": "rtl",
+        "uiLocale": "en",
+        "title": [
+          "دوّن فكرتك",
+          "واحتفظ بها"
+        ],
+        "subtitle": [
+          "اكتب ملاحظتك في مساحة بسيطة"
+        ],
+        "source": "captures/write.png",
+        "sourceDimensions": [
+          390,
+          760
+        ],
+        "sourceSha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 390,
+          "height": 760
+        },
+        "screenBox": {
+          "left": 209.01315789473682,
+          "top": 574,
+          "width": 661.9736842105264,
+          "height": 1290.0000000000002
+        },
+        "sha256": "e04605adf6659410ff462caf2f73ad4ef12ccf95dd9bc911e4e47c47c4e53c8b",
+        "textSizes": [
+          {
+            "label": "brand",
+            "size": 39
+          },
+          {
+            "label": "sequence",
+            "size": 25
+          },
+          {
+            "label": "kicker",
+            "size": 30
+          },
+          {
+            "label": "title-1",
+            "size": 100
+          },
+          {
+            "label": "title-2",
+            "size": 100
+          },
+          {
+            "label": "subtitle-1",
+            "size": 34
+          },
+          {
+            "label": "footer",
+            "size": 20
+          }
+        ]
+      },
+      {
+        "file": "ar/ar-02-saved.png",
+        "slide": "saved",
+        "direction": "rtl",
+        "uiLocale": "en",
+        "title": [
+          "بنقرة واحدة",
+          "تبقى فكرتك معك"
+        ],
+        "subtitle": [
+          "احفظ محلياً وعُد إلى ملاحظتك"
+        ],
+        "source": "captures/saved.png",
+        "sourceDimensions": [
+          390,
+          760
+        ],
+        "sourceSha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 390,
+          "height": 760
+        },
+        "screenBox": {
+          "left": 209.01315789473682,
+          "top": 574,
+          "width": 661.9736842105264,
+          "height": 1290.0000000000002
+        },
+        "sha256": "b8de2dd94e76e0e2eb2227e95f196f32b105f92804bb8c470df21fe86cb77e5a",
+        "textSizes": [
+          {
+            "label": "brand",
+            "size": 39
+          },
+          {
+            "label": "sequence",
+            "size": 25
+          },
+          {
+            "label": "kicker",
+            "size": 30
+          },
+          {
+            "label": "title-1",
+            "size": 100
+          },
+          {
+            "label": "title-2",
+            "size": 100
+          },
+          {
+            "label": "subtitle-1",
+            "size": 34
+          },
+          {
+            "label": "footer",
+            "size": 20
+          }
+        ]
+      }
+    ]
+  }
+}

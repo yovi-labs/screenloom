@@ -1,0 +1,105 @@
+{
+  "brand": {
+    "name": "Your App",
+    "logo": "brand/icon.svg",
+    "colors": {
+      "background": "#173A5E",
+      "ink": "#F7F5EF",
+      "muted": "#D9E2EC",
+      "accent": "#D2AA66"
+    }
+  },
+  "canvas": { "width": 1080, "height": 1920 },
+  "fonts": {
+    "files": [
+      "fonts/Brand-Regular.ttf",
+      "fonts/Brand-Bold.ttf",
+      "fonts/Arabic-Regular.ttf"
+    ],
+    "family": "Noto Sans",
+    "loadSystemFonts": false
+  },
+  "sourceVersion": "The version actually captured",
+  "captureNotes": "Describe the real demo actions used to obtain these states.",
+  "locales": {
+    "en": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Actual app interface"
+    },
+    "ar": {
+      "direction": "rtl",
+      "fontFamily": "Noto Naskh Arabic",
+      "footer": "من واجهة التطبيق"
+    },
+    "fr": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Interface réelle en anglais",
+      "appLanguageNotice": "Application en arabe et en anglais"
+    }
+  },
+  "slides": [
+    {
+      "id": "discover",
+      "locales": {
+        "en": {
+          "capture": "captures/home-en.png",
+          "uiLocale": "en",
+          "kicker": "START HERE",
+          "title": ["Find your focus.", "Make it yours."],
+          "subtitle": ["Replace this with a real product benefit."]
+        },
+        "ar": {
+          "capture": "captures/home-ar.png",
+          "uiLocale": "ar",
+          "kicker": "ابدأ من هنا",
+          "title": ["ركّز على هدفك", "وتقدّم بخطوة"],
+          "subtitle": ["اكتب هنا فائدة يدعمها التطبيق فعلاً"]
+        },
+        "fr": {
+          "capture": "captures/home-en.png",
+          "uiLocale": "en",
+          "kicker": "COMMENCEZ ICI",
+          "title": ["Trouvez votre cap.", "Avancez à votre rythme."],
+          "subtitle": [
+            "Un avantage réel de votre application.",
+            "Application en arabe et en anglais."
+          ]
+        }
+      }
+    },
+    {
+      "id": "result",
+      "colors": {
+        "background": "#F7F5EF",
+        "ink": "#173A5E",
+        "muted": "#52687D",
+        "accent": "#84602E"
+      },
+      "locales": {
+        "en": {
+          "capture": "captures/result-en.png",
+          "uiLocale": "en",
+          "kicker": "SEE THE RESULT",
+          "title": ["Make it happen.", "See the difference."],
+          "subtitle": ["Show the actual result of a useful action."]
+        },
+        "ar": {
+          "capture": "captures/result-ar.png",
+          "uiLocale": "ar",
+          "kicker": "شاهد النتيجة",
+          "title": ["حوّل فكرتك", "إلى نتيجة"],
+          "subtitle": ["اعرض نتيجة حقيقية من التطبيق"]
+        },
+        "fr": {
+          "capture": "captures/result-en.png",
+          "uiLocale": "en",
+          "kicker": "VOYEZ LE RÉSULTAT",
+          "title": ["Passez à l’action.", "Voyez le résultat."],
+          "subtitle": ["Montrez une vraie action de l’application."]
+        }
+      }
+    }
+  ]
+}

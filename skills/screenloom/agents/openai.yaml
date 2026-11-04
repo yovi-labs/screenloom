@@ -1,0 +1,4 @@
+interface:
+  display_name: "Screenloom by Yovi Labs"
+  short_description: "Branded, localized screenshots from real app screens"
+  default_prompt: "Use $screenloom to create professional store screenshots for this project using its brand, real app screens and requested languages."
