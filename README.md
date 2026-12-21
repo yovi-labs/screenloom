@@ -1,13 +1,51 @@
-# Screenloom by Yovi Labs
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/wordmark-dark.png">
+  <img src="assets/wordmark-light.png" alt="Screenloom" width="360">
+</picture>
+
+# Screenloom
 
 **Real screens. Store-ready.**
 
-![Screenloom](assets/listing-banner.png)
+A Codex skill that turns real app captures into branded, localized Google Play and App Store screenshot sets.
 
-A Codex skill for creating professional, branded and localized store screenshot
-sets from **real application captures**. Configure your own branding, colors,
-fonts and slide order, then export RGB PNGs, contact sheets and a provenance
-manifest. English, French and Arabic examples are included.
+![Node 22+](https://img.shields.io/badge/Node.js-22%2B-339933)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[Install](#install-in-codex) · [Quick start](#quick-start) · [Samples](#real-sample-captures) · [Privacy](PRIVACY.md) · [Support](SUPPORT.md)
+
+</div>
+
+![Screenloom listing banner](assets/listing-banner.png)
+
+## Features
+
+- Composes benefit-led marketing copy around unaltered app captures.
+- Preserves screenshot proportions and records any explicit crop.
+- Supports localized copy and Arabic shaping with RTL text alignment.
+- Distinguishes marketing languages from the app's actual UI languages.
+- Exports ordered RGB PNGs, contact sheets and capture/output SHA-256 hashes.
+- Rejects missing translations, invalid crops, overly long text and accidental
+  overwrites, including attempts to overwrite input assets.
+
+Copy an example config into your project's artwork directory and replace its
+captures, brand, fonts and copy with authorized assets and truthful benefits.
+Config paths resolve relative to the JSON file. Use a fresh output directory.
+See the [configuration reference](skills/screenloom/references/render-config.md)
+and [skill workflow](skills/screenloom/SKILL.md).
+
+## Real sample captures
+
+The examples use browser captures of the included, functional
+[sample notebook](skills/screenloom/examples/demo.html). A note was typed and
+saved through its actual UI, and persistence was verified by reloading.
+The notebook supports English only; French and Arabic artwork explicitly
+discloses that fact. It is a distributable renderer example, not a customer app.
+
+![English example](skills/screenloom/examples/expected/preview-en.png)
+![Arabic example](skills/screenloom/examples/expected/preview-ar.png)
 
 ## Install in Codex
 
@@ -50,33 +88,6 @@ Example prompt:
 
 > Use $screenloom to create English, French and Arabic store artwork from my
 > real app captures. Use my brand and make the app's supported UI languages clear.
-
-## What it does
-
-- Composes benefit-led marketing copy around unaltered app captures.
-- Preserves screenshot proportions and records any explicit crop.
-- Supports localized copy and Arabic shaping with RTL text alignment.
-- Distinguishes marketing languages from the app's actual UI languages.
-- Exports ordered RGB PNGs, contact sheets and capture/output SHA-256 hashes.
-- Rejects missing translations, invalid crops, overly long text and accidental
-  overwrites, including attempts to overwrite input assets.
-
-Copy an example config into your project's artwork directory and replace its
-captures, brand, fonts and copy with authorized assets and truthful benefits.
-Config paths resolve relative to the JSON file. Use a fresh output directory.
-See the [configuration reference](skills/screenloom/references/render-config.md)
-and [skill workflow](skills/screenloom/SKILL.md).
-
-## Real sample captures
-
-The examples use browser captures of the included, functional
-[sample notebook](skills/screenloom/examples/demo.html). A note was typed and
-saved through its actual UI, and persistence was verified by reloading.
-The notebook supports English only; French and Arabic artwork explicitly
-discloses that fact. It is a distributable renderer example, not a customer app.
-
-![English example](skills/screenloom/examples/expected/preview-en.png)
-![Arabic example](skills/screenloom/examples/expected/preview-ar.png)
 
 ## Limits
 
