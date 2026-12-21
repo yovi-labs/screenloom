@@ -100,8 +100,16 @@ async function readFont(file) {
 
 /**
  * Check that every character each locale will render exists in its font family.
+ *
+ * Also decides per-line fonts. resvg sets a whole line in one font, so in a
+ * locale whose font is there for another script (e.g. Noto Naskh Arabic), a
+ * Latin-only line such as the brand name would use that font's Latin glyphs.
+ * When the locale's copy needs characters the base `fonts.family` lacks, a line
+ * the base family fully covers is set in the base family instead.
  * @param {object} plan from loadPlan
- * @returns {Promise<{errors: string[], warnings: string[], fonts: object[]}>}
+ * @returns {Promise<{errors: string[], warnings: string[], fonts: object[],
+ *   pickFamily: Record<string, (line: string) => string>}>} pickFamily has an
+ *   entry only for locales that mix families.
  */
 async function checkGlyphs(plan) {
   const { config, localeEntries, fontFiles, featureGraphic } = plan;
@@ -111,12 +119,17 @@ async function checkGlyphs(plan) {
     try {
       faces.push(...(await readFont(file)));
     } catch (error) {
-      return { errors: [], warnings: [`Could not parse ${path.basename(file)} for glyph checks (${error.message}); inspect renders visually.`], fonts: [] };
+      return { errors: [], warnings: [`Could not parse ${path.basename(file)} for glyph checks (${error.message}); inspect renders visually.`], fonts: [], pickFamily: {} };
     }
   }
   const errors = [];
   const warnings = [];
+  const pickFamily = {};
   const hex = (c) => `U+${c.toString(16).toUpperCase().padStart(4, "0")}`;
+  const facesOf = (family) => faces.filter((face) => [...face.families].some((name) => name.toLowerCase() === family.toLowerCase()));
+  const covers = (own, text) => [...text].every((ch) => IGNORED.test(ch) || own.some((face) => face.codepoints.has(ch.codePointAt(0))));
+  const baseFamily = config.fonts?.family;
+  const baseFaces = baseFamily ? facesOf(baseFamily) : [];
   for (const [localeId, locale] of localeEntries) {
     const family = locale.fontFamily ?? config.fonts?.family ?? "sans-serif";
     const strings = [config.brand.name, locale.footer, "0123456789 /", locale.appLanguageNotice ?? ""];
@@ -125,7 +138,7 @@ async function checkGlyphs(plan) {
       strings.push(...copy.title, ...(copy.subtitle ?? []), copy.kicker ?? "");
     }
     if (featureGraphic) strings.push(...featureGraphic.locales[localeId].tagline);
-    const own = faces.filter((face) => [...face.families].some((name) => name.toLowerCase() === family.toLowerCase()));
+    const own = facesOf(family);
     if (!own.length) {
       const known = [...new Set(faces.flatMap((face) => [...face.families]))].join(", ") || "none";
       (system ? warnings : errors).push(
@@ -142,6 +155,8 @@ async function checkGlyphs(plan) {
         const fallback = faces.find((face) => face.codepoints.has(cp));
         missing.set(ch, fallback ? path.basename(fallback.file) : null);
       }
+    if (own.length && baseFaces.length && family.toLowerCase() !== baseFamily.toLowerCase() && !strings.every((s) => covers(baseFaces, s)))
+      pickFamily[localeId] = (line) => (covers(baseFaces, line) ? baseFamily : family);
     for (const [ch, fallback] of missing) {
       const what = `${localeId}: "${ch}" (${hex(ch.codePointAt(0))}) is missing from "${family}"`;
       if (fallback) warnings.push(`${what}; it will fall back to ${fallback}.`);
@@ -153,7 +168,7 @@ async function checkGlyphs(plan) {
     families: [...face.families],
     glyphs: face.codepoints.size,
   }));
-  return { errors, warnings, fonts };
+  return { errors, warnings, fonts, pickFamily };
 }
 
 module.exports = { readFont, checkGlyphs };

@@ -322,6 +322,19 @@ async function main() {
     await assert.rejects(() => fs.access(dryOut), { code: 'ENOENT' });
     console.log('PASS: validate (dry run) checks every card and writes nothing');
 
+    // Per-line fonts: Latin-only lines in a script locale use the base family
+    const glyphPlan = await api.checkGlyphs(await api.loadPlan(basePath));
+    assert.deepEqual(Object.keys(glyphPlan.pickFamily), ['ar']);
+    assert.equal(glyphPlan.pickFamily.ar(baseConfig.brand.name), 'Noto Sans');
+    assert.equal(glyphPlan.pickFamily.ar('01 / 02'), 'Noto Sans');
+    assert.equal(glyphPlan.pickFamily.ar('جرّب Screenloom'), 'Noto Naskh Arabic');
+    const serifPath = path.join(temp, 'serif-fr.json');
+    const serifConfig = absolutize(structuredClone(baseConfig), examplesDir);
+    serifConfig.locales.fr.fontFamily = 'Noto Naskh Arabic'; // a deliberate Latin-capable choice
+    await fs.writeFile(serifPath, JSON.stringify(serifConfig));
+    assert.equal((await api.checkGlyphs(await api.loadPlan(serifPath))).pickFamily.fr, undefined);
+    console.log('PASS: script locales set Latin-only lines in the base font; Latin locale font choices are kept');
+
     // fastlane export: verified copies, no silent overwrite, tamper detection
     const fl = path.join(temp, 'fastlane');
     const exported = await exportFastlane({ from: storesOut, dest: fl, localeMap: api.parseLocaleMap(['en=en-US']) });

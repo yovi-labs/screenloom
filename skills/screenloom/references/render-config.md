@@ -103,6 +103,13 @@ fixed color sets.
   explicitly only after confirming the named fonts are installed. Do not
   bundle proprietary fonts without permission. `fonts.family` is the default
   text family when a locale does not set `fontFamily`.
+- Mixed scripts: each text line is set in a single font. When a locale's
+  `fontFamily` is needed for characters `fonts.family` lacks (Arabic, for
+  example), any line that `fonts.family` fully covers, such as a Latin brand
+  name or the `01 / 02` counter, uses `fonts.family`. Lines with the locale's
+  script keep `fontFamily`. A locale whose copy `fonts.family` already covers
+  keeps its own `fontFamily` on every line. Keep Latin words inside a
+  non-Latin line to a minimum: they are drawn with the locale font.
 - `locales`: map of locale identifier (safe folder name, e.g. `en`, `ar`,
   `fr-FR`) to `direction` (`ltr`/`rtl`), `fontFamily` and a localized
   `footer`. 1–40 locales per run.

@@ -35,6 +35,9 @@
 - Glyph coverage check: font character maps are read before rendering. A
   missing glyph or an unknown `fontFamily` stops the run, and fallbacks are
   reported as warnings.
+- Per-line fonts for mixed scripts: in a locale such as Arabic, Latin-only
+  lines (the brand name, the slide counter) use `fonts.family` instead of the
+  Latin glyphs of the locale's script font.
 - `validate`: a full dry run (layout, contrast, glyphs, disclosure) that
   writes nothing.
 - `init`: scaffolds a config from the palette scan and capture folder. Its

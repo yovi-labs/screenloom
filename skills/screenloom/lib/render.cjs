@@ -139,7 +139,7 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
             logo: slide.logo ? logoByRaw.get(slide.logo) : brandLogo,
             capture: capture.base64, ratio: capture.ratio,
             index, count: config.slides.length,
-            text: { Resvg, fontOptions, family },
+            text: { Resvg, fontOptions, family, pickFamily: glyphs.pickFamily[localeId] },
           });
           const file = `${prefix}${localeId}/${localeId}-${pad2(index + 1)}-${slide.id}.png`;
           let sha256 = null;
@@ -190,7 +190,7 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
       else manifest.languages = languages;
     }
 
-    if (featureGraphic) manifest.featureGraphic = await renderFeatureGraphics({ plan, deps, captures, logo: brandLogo, sink, dryRun });
+    if (featureGraphic) manifest.featureGraphic = await renderFeatureGraphics({ plan, deps, captures, logo: brandLogo, sink, dryRun, pickFamily: glyphs.pickFamily });
     if (glyphs.warnings.length) manifest.warnings = glyphs.warnings;
 
     const result = {
@@ -209,7 +209,7 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
   }
 }
 
-async function renderFeatureGraphics({ plan, deps, captures, logo, sink, dryRun }) {
+async function renderFeatureGraphics({ plan, deps, captures, logo, sink, dryRun, pickFamily = {} }) {
   const { config, localeEntries, fontOptions, featureGraphic: fg, base } = plan;
   const { Resvg } = deps;
   const design = { theme: "dark", background: "glow", align: "start", ...(fg.design ?? {}) };
@@ -228,7 +228,7 @@ async function renderFeatureGraphics({ plan, deps, captures, logo, sink, dryRun 
     const card = composeFeatureGraphic({
       design, colors, entry, locale, localeId, capture, logo,
       brandName: config.brand.name,
-      text: { Resvg, fontOptions, family: locale.fontFamily ?? config.fonts?.family ?? "sans-serif" },
+      text: { Resvg, fontOptions, family: locale.fontFamily ?? config.fonts?.family ?? "sans-serif", pickFamily: pickFamily[localeId] },
     });
     const file = `feature-graphic-${localeId}.png`;
     let sha256 = null;

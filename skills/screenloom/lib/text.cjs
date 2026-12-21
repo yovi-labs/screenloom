@@ -17,7 +17,8 @@ class TextSetter {
    * @param {object} o
    * @param {Function} o.Resvg
    * @param {object} o.fontOptions resvg font options
-   * @param {string} o.family font family for every line on this card
+   * @param {string} o.family font family for the lines on this card
+   * @param {(line: string) => string} [o.pickFamily] per-line override (see checkGlyphs)
    * @param {number} o.typeScale design px -> canvas px
    * @param {number} o.width canvas width
    * @param {number} o.height canvas height
@@ -38,8 +39,9 @@ class TextSetter {
   place(text, opts) {
     if (!text) return null;
     const { label, color, contrastBg = this.background, desired, min, maxWidth, weight, x, y, anchor, letterSpacing = 0 } = opts;
-    const { family, fontOptions, Resvg, typeScale } = this;
+    const { fontOptions, Resvg, typeScale } = this;
     assert(singleLine(text), `${label}: expected a single text line`);
+    const family = this.pickFamily ? this.pickFamily(text) : this.family;
     const size = desired * typeScale;
     let box = measureText(text, family, size, weight, letterSpacing, fontOptions, Resvg);
     assert(box.width > 0 && box.height > 0, `${label}: no visible glyphs; check that the font covers this script`, "E_GLYPH");
