@@ -1,0 +1,94 @@
+{
+  "brand": {
+    "name": "Screenloom sample",
+    "logo": "../assets/icon-dark.svg",
+    "colors": {
+      "background": "#11243B",
+      "ink": "#F6F8F2",
+      "muted": "#BBD1D4",
+      "accent": "#62F5C4"
+    },
+    "paletteSource": [
+      "examples/demo.html CSS: #F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text",
+      "assets/icon-dark.svg: #62F5C4 on #11243B (dark cards); assets/icon-light.svg: #11243B + #087D66 (light cards)",
+      "real browser captures examples/captures/write.png and saved.png (390 × 760); muted #BBD1D4 derived from ink for dark cards"
+    ]
+  },
+  "canvas": { "width": 1080, "height": 1920 },
+  "fonts": {
+    "files": ["fonts/NotoSans.ttf", "fonts/NotoNaskhArabic.ttf"],
+    "family": "Noto Sans",
+    "loadSystemFonts": false
+  },
+  "design": { "align": "start", "notice": "pill" },
+  "sourceVersion": "Included sample notebook 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only; marketing copy here is English.",
+  "locales": {
+    "en": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Real capture · Included sample app"
+    }
+  },
+  "slides": [
+    {
+      "id": "catch",
+      "design": { "template": "classic", "background": "rings", "device": "frame" },
+      "locales": {
+        "en": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "MAKE ROOM FOR AN IDEA",
+          "title": ["Catch the thought.", "Keep it close."],
+          "subtitle": ["Write a note in a simple, quiet space."]
+        }
+      }
+    },
+    {
+      "id": "save",
+      "design": { "template": "spotlight", "background": "glow", "device": "frame" },
+      "locales": {
+        "en": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "SAVE ON THIS DEVICE",
+          "title": ["One click.", "A note to keep."],
+          "subtitle": ["Save locally and come back to your words."]
+        }
+      }
+    },
+    {
+      "id": "return",
+      "design": { "template": "split", "background": "grid", "device": "frame" },
+      "locales": {
+        "en": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "COME BACK ANY TIME",
+          "title": ["Your note waits.", "Pick up the thread."],
+          "subtitle": ["Reopen the sample and the saved note is still there."]
+        }
+      }
+    },
+    {
+      "id": "calm",
+      "design": { "template": "minimal", "background": "plain", "device": "bare" },
+      "logo": "../assets/icon-light.svg",
+      "colors": {
+        "background": "#F6F8F2",
+        "ink": "#11243B",
+        "muted": "#4B6270",
+        "accent": "#087D66"
+      },
+      "locales": {
+        "en": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "A QUIET PLACE TO WRITE",
+          "title": ["Thoughts down.", "Nothing else in the way."],
+          "subtitle": ["A focused notebook screen with one clear action."]
+        }
+      }
+    }
+  ]
+}

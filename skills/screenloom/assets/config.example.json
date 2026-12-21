@@ -7,34 +7,46 @@
       "ink": "#F7F5EF",
       "muted": "#D9E2EC",
       "accent": "#D2AA66"
-    }
+    },
+    "paletteSource": [
+      "Replace with real files, tokens and captures: e.g. src/theme/tokens.css (#173A5E background, #F7F5EF ink, #D9E2EC muted, #D2AA66 accent)",
+      "captures/home.png (real app capture)"
+    ]
   },
   "canvas": { "width": 1080, "height": 1920 },
   "fonts": {
     "files": [
-      "fonts/Brand-Regular.ttf",
-      "fonts/Brand-Bold.ttf",
-      "fonts/Arabic-Regular.ttf"
+      "fonts/YourBrand-Regular.ttf",
+      "fonts/YourBrand-Bold.ttf",
+      "fonts/YourArabic-Regular.ttf"
     ],
-    "family": "Noto Sans",
+    "family": "Your Brand",
     "loadSystemFonts": false
+  },
+  "design": {
+    "template": "classic",
+    "theme": "dark",
+    "background": "rings",
+    "device": "frame",
+    "align": "start",
+    "notice": "pill"
   },
   "sourceVersion": "The version actually captured",
   "captureNotes": "Describe the real demo actions used to obtain these states.",
   "locales": {
     "en": {
       "direction": "ltr",
-      "fontFamily": "Noto Sans",
+      "fontFamily": "Your Brand",
       "footer": "Actual app interface"
     },
     "ar": {
       "direction": "rtl",
-      "fontFamily": "Noto Naskh Arabic",
+      "fontFamily": "Your Arabic",
       "footer": "من واجهة التطبيق"
     },
     "fr": {
       "direction": "ltr",
-      "fontFamily": "Noto Sans",
+      "fontFamily": "Your Brand",
       "footer": "Interface réelle en anglais",
       "appLanguageNotice": "Application en arabe et en anglais"
     }
@@ -71,6 +83,12 @@
     },
     {
       "id": "result",
+      "design": {
+        "template": "minimal",
+        "theme": "light",
+        "background": "plain",
+        "device": "bare"
+      },
       "colors": {
         "background": "#F7F5EF",
         "ink": "#173A5E",

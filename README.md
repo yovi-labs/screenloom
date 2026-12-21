@@ -5,9 +5,11 @@
 ![Screenloom](assets/listing-banner.png)
 
 A Codex skill for creating professional, branded and localized store screenshot
-sets from **real application captures**. Configure your own branding, colors,
-fonts and slide order, then export RGB PNGs, contact sheets and a provenance
-manifest. English, French and Arabic examples are included.
+sets from **real application captures**, using the app's own palette. Extract
+the app's colors from its source and captures, configure your branding, fonts
+and slide order, choose among four layout templates and device treatments, then
+export RGB PNGs, contact sheets and a provenance manifest. English, French and
+Arabic examples are included.
 
 ## Install in Codex
 
@@ -36,65 +38,87 @@ From a clone of this repository:
 ```sh
 cd skills/screenloom
 npm ci --no-audit --no-fund
+node scripts/palette.cjs ../my-app --captures ../my-app/captures
 node scripts/render.cjs examples/all-locales.json --out output/sample
+node scripts/render.cjs examples/variants-en.json --out output/variants
 ```
 
 The result is two ordered 1080 × 1920 screenshots per locale, three contact
-sheets and a JSON provenance manifest. Single-locale configurations are
-`examples/en.json`, `examples/fr.json` and `examples/ar.json`.
+sheets and a JSON provenance manifest; the variants example adds one card per
+layout (`classic`, `spotlight`, `split`, `minimal`, the last on a light
+palette). Single-locale configurations are `examples/en.json`,
+`examples/fr.json` and `examples/ar.json`.
 
-Run `npm test` from the skill folder to check its example exports and validation
-safeguards. Tests use temporary directories and remove their generated files.
+Run `npm test` from the skill folder to check its example exports, palette scan
+and validation safeguards. Tests use temporary directories and remove their
+generated files.
 
 Example prompt:
 
 > Use $screenloom to create English, French and Arabic store artwork from my
-> real app captures. Use my brand and make the app's supported UI languages clear.
+> real app captures. Match my app's own colors and make the app's supported UI
+> languages clear.
 
 ## What it does
 
+- Learns the app's palette from its source files and real captures
+  (`scripts/palette.cjs`), then records where each color came from.
 - Composes benefit-led marketing copy around unaltered app captures.
+- Offers four layout templates (`classic`, `spotlight`, `split`, `minimal`) with
+  dark/light themes, rings/grid/glow/plain backgrounds, framed/outlined/bare
+  devices, start/center alignment and pill/line language notices. Every theme
+  derives its chrome from the app palette; nothing assumes Screenloom's colors.
 - Preserves screenshot proportions and records any explicit crop.
 - Supports localized copy and Arabic shaping with RTL text alignment.
 - Distinguishes marketing languages from the app's actual UI languages.
 - Exports ordered RGB PNGs, contact sheets and capture/output SHA-256 hashes.
-- Rejects missing translations, invalid crops, overly long text and accidental
-  overwrites, including attempts to overwrite input assets.
+- Measures text contrast and refuses lines below 4.5:1 regular / 3:1 large.
+- Rejects missing translations, invalid crops, overly long text, unknown design
+  options, stale exports and accidental overwrites, including hardlinked or
+  symlinked source assets.
+- Stages writes atomically in a hidden folder, moves the manifest last, and
+  locks the output directory against concurrent renders.
 
 Copy an example config into your project's artwork directory and replace its
 captures, brand, fonts and copy with authorized assets and truthful benefits.
-Config paths resolve relative to the JSON file. Use a fresh output directory.
-See the [configuration reference](skills/screenloom/references/render-config.md)
-and [skill workflow](skills/screenloom/SKILL.md).
+Config paths resolve relative to the JSON file. Use a fresh output directory;
+`--overwrite` regenerates owned exports and `--prune` removes earlier exports
+that are no longer part of the set. See the
+[configuration reference](skills/screenloom/references/render-config.md), the
+[palette guide](skills/screenloom/references/app-palette.md) and the
+[skill workflow](skills/screenloom/SKILL.md).
 
 ## Real sample captures
 
 The examples use browser captures of the included, functional
 [sample notebook](skills/screenloom/examples/demo.html). A note was typed and
-saved through its actual UI, and persistence was verified by reloading.
-The notebook supports English only; French and Arabic artwork explicitly
-discloses that fact. It is a distributable renderer example, not a customer app.
+saved through its actual UI, and persistence was verified by reloading. If
+browser storage is unavailable the page reports that instead of failing. The
+notebook supports English only; French and Arabic artwork explicitly discloses
+that fact. It is a distributable renderer example, not a customer app.
 
 ![English example](skills/screenloom/examples/expected/preview-en.png)
 ![Arabic example](skills/screenloom/examples/expected/preview-ar.png)
+![Layout variants](skills/screenloom/examples/expected/preview-variants-en.png)
 
 ## Limits
 
 This is a portrait composition template, not a universal store compliance tool.
 The included preset is 1080 × 1920; Apple device-specific sizes have not been
 implemented or verified. Check the destination store's current requirements.
-Inspect every locale for copy accuracy, shaping, glyph coverage, legibility and
-layout. Text fitting does not detect every vertical collision or semantic error.
-Rounded frames mask small capture corners. Device capture and store publishing
-require available tools and task-specific authorization; the renderer performs
-neither action automatically.
+Inspect every locale and every distinct template/theme for copy accuracy,
+shaping, glyph coverage, legibility and layout. Text fitting does not detect
+every vertical collision or semantic error. The palette scan is heuristic and
+must be verified against the real app. Rounded frames mask small capture
+corners. Device capture and store publishing require available tools and
+task-specific authorization; the renderer performs neither action automatically.
 
 ## Privacy and support
 
-The renderer processes local files and makes no network requests or telemetry
-calls. It needs no API key, hosted server or database. Codex usage follows your
-existing account terms; npm contacts package distributors during setup.
-See [privacy behavior](PRIVACY.md), [support](SUPPORT.md) and
+The renderer and palette scan process local files and make no network requests
+or telemetry calls. They need no API key, hosted server or database. Codex usage
+follows your existing account terms; npm contacts package distributors during
+setup. See [privacy behavior](PRIVACY.md), [support](SUPPORT.md) and
 [validation results](VALIDATION.md).
 
 ## License
