@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yovi-labs/screenloom/skills/screenloom/schema/screenloom.schema.json",
+  "title": "Screenloom render config",
+  "description": "Store screenshot composition around real app captures. Structural checks only: `screenloom validate` additionally checks layout fit, measured contrast, glyph coverage, capture bounds and language disclosure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["brand", "locales", "slides"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "colors"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "Short public wordmark." },
+        "logo": { "$ref": "#/$defs/localPath", "description": "SVG/PNG brand mark, relative to this config." },
+        "colors": { "$ref": "#/$defs/palette" },
+        "paletteSource": {
+          "description": "Where each color came from (app files, tokens, captures). Copied into the manifest.",
+          "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+        }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Single custom portrait canvas (v1). Use `targets` for store presets; not both.",
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 8192, "default": 1080 },
+        "height": { "type": "integer", "minimum": 480, "maximum": 8192, "default": 1920 }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "description": "Store sizes to render, each into <out>/<target-id>/.",
+      "items": {
+        "oneOf": [
+          { "enum": ["play-phone", "play-tablet", "ios-6.9", "ios-6.5", "ipad-13"] },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "width", "height"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$" },
+              "width": { "type": "integer", "minimum": 320, "maximum": 8192 },
+              "height": { "type": "integer", "minimum": 480, "maximum": 8192 },
+              "store": { "enum": ["google-play", "app-store"], "description": "Enables fastlane export for a custom size." },
+              "label": { "type": "string" }
+            }
+          }
+        ]
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": { "type": "array", "items": { "$ref": "#/$defs/localPath" }, "description": "TTF/OTF/TTC covering every script used." },
+        "family": { "type": "string", "description": "Default family when a locale sets no fontFamily." },
+        "loadSystemFonts": { "type": "boolean", "default": false }
+      }
+    },
+    "design": { "$ref": "#/$defs/design" },
+    "sourceVersion": { "type": "string", "description": "App version/build actually captured." },
+    "captureNotes": { "type": "string", "description": "How each captured state was really obtained." },
+    "locales": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 40,
+      "propertyNames": { "$ref": "#/$defs/localeId" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["footer"],
+        "properties": {
+          "direction": { "enum": ["ltr", "rtl"], "default": "ltr" },
+          "fontFamily": { "type": "string", "minLength": 1 },
+          "footer": { "$ref": "#/$defs/line" },
+          "appLanguageNotice": {
+            "$ref": "#/$defs/line",
+            "description": "Required when any capture's uiLocale differs from this marketing locale."
+          }
+        }
+      }
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "locales"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "design": { "$ref": "#/$defs/design" },
+          "logo": { "$ref": "#/$defs/localPath" },
+          "colors": { "$ref": "#/$defs/palette" },
+          "crop": { "$ref": "#/$defs/crop" },
+          "locales": {
+            "type": "object",
+            "propertyNames": { "$ref": "#/$defs/localeId" },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["capture", "uiLocale", "title"],
+              "properties": {
+                "capture": { "$ref": "#/$defs/localPath" },
+                "uiLocale": { "$ref": "#/$defs/localeId", "description": "The app language visible in this capture." },
+                "kicker": { "$ref": "#/$defs/line" },
+                "title": { "$ref": "#/$defs/lines", "minItems": 1 },
+                "subtitle": { "$ref": "#/$defs/lines" },
+                "crop": { "$ref": "#/$defs/crop" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "featureGraphic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locales"],
+      "description": "Google Play feature graphic (1024×500) per locale.",
+      "properties": {
+        "capture": { "$ref": "#/$defs/localPath" },
+        "crop": { "$ref": "#/$defs/crop" },
+        "uiLocale": { "$ref": "#/$defs/localeId" },
+        "colors": { "$ref": "#/$defs/palette" },
+        "design": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "theme": { "enum": ["dark", "light"] },
+            "background": { "enum": ["rings", "grid", "glow", "plain"] },
+            "align": { "enum": ["start", "center"] }
+          }
+        },
+        "locales": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/localeId" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["tagline"],
+            "properties": {
+              "tagline": { "$ref": "#/$defs/lines", "minItems": 1 },
+              "capture": { "$ref": "#/$defs/localPath" },
+              "uiLocale": { "$ref": "#/$defs/localeId" },
+              "crop": { "$ref": "#/$defs/crop" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "not": { "required": ["canvas", "targets"] },
+  "$defs": {
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "localPath": { "type": "string", "minLength": 1, "not": { "pattern": "^[a-zA-Z]+://" } },
+    "localeId": { "type": "string", "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$" },
+    "line": { "type": "string", "minLength": 1, "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$" },
+    "lines": { "type": "array", "maxItems": 2, "items": { "$ref": "#/$defs/line" } },
+    "crop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["left", "top", "width", "height"],
+      "properties": {
+        "left": { "type": "integer", "minimum": 0 },
+        "top": { "type": "integer", "minimum": 0 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "ink", "muted", "accent"],
+      "description": "The app's own four roles; extract with `screenloom palette`. Optional chrome overrides are derived when omitted.",
+      "properties": {
+        "background": { "$ref": "#/$defs/hex" },
+        "ink": { "$ref": "#/$defs/hex" },
+        "muted": { "$ref": "#/$defs/hex" },
+        "accent": { "$ref": "#/$defs/hex" },
+        "frame": { "$ref": "#/$defs/hex" },
+        "frameBorder": { "$ref": "#/$defs/hex" },
+        "frameInk": { "$ref": "#/$defs/hex" },
+        "frameShine": { "$ref": "#/$defs/hex" },
+        "shadow": { "$ref": "#/$defs/hex" },
+        "accentSoft": { "$ref": "#/$defs/hex" },
+        "divider": { "$ref": "#/$defs/hex" }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "template": { "enum": ["classic", "spotlight", "split", "minimal"], "default": "classic" },
+        "theme": { "enum": ["dark", "light"] },
+        "background": { "enum": ["rings", "grid", "glow", "plain"] },
+        "device": { "enum": ["frame", "bare", "outline"] },
+        "align": { "enum": ["start", "center"], "default": "start" },
+        "notice": { "enum": ["pill", "line"], "default": "pill" }
+      }
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "$schema": "../schema/screenloom.schema.json",
+  "brand": {
+    "name": "Screenloom sample",
+    "logo": "../assets/icon-dark.svg",
+    "colors": {
+      "background": "#11243B",
+      "ink": "#F6F8F2",
+      "muted": "#BBD1D4",
+      "accent": "#62F5C4"
+    },
+    "paletteSource": [
+      "examples/demo.html CSS: #F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text",
+      "assets/icon-dark.svg: #62F5C4 on #11243B (dark cards); assets/icon-light.svg: #11243B + #087D66 (light cards)",
+      "real browser captures examples/captures/write.png and saved.png (390 × 760); muted #BBD1D4 derived from ink for dark cards"
+    ]
+  },
+  "targets": [
+    "play-phone",
+    "ios-6.9",
+    "ipad-13"
+  ],
+  "fonts": {
+    "files": [
+      "fonts/NotoSans.ttf",
+      "fonts/NotoNaskhArabic.ttf"
+    ],
+    "family": "Noto Sans",
+    "loadSystemFonts": false
+  },
+  "design": {
+    "template": "classic",
+    "theme": "dark",
+    "background": "rings",
+    "device": "frame",
+    "align": "start",
+    "notice": "pill"
+  },
+  "sourceVersion": "Included sample notebook 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
+  "locales": {
+    "en": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Real capture · Included sample app"
+    },
+    "fr": {
+      "direction": "ltr",
+      "fontFamily": "Noto Sans",
+      "footer": "Capture réelle · Exemple inclus",
+      "appLanguageNotice": "Application en anglais uniquement"
+    },
+    "ar": {
+      "direction": "rtl",
+      "fontFamily": "Noto Naskh Arabic",
+      "footer": "لقطة حقيقية من التطبيق التجريبي",
+      "appLanguageNotice": "واجهة التطبيق بالإنجليزية فقط"
+    }
+  },
+  "slides": [
+    {
+      "id": "write",
+      "locales": {
+        "en": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "MAKE ROOM FOR AN IDEA",
+          "title": [
+            "Catch the thought.",
+            "Keep it close."
+          ],
+          "subtitle": [
+            "Write a note in a simple, quiet space."
+          ]
+        },
+        "fr": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "FAITES PLACE À UNE IDÉE",
+          "title": [
+            "Saisissez une idée.",
+            "Gardez le fil."
+          ],
+          "subtitle": [
+            "Rédigez une note dans un espace épuré."
+          ]
+        },
+        "ar": {
+          "capture": "captures/write.png",
+          "uiLocale": "en",
+          "kicker": "مساحة لفكرتك",
+          "title": [
+            "دوّن فكرتك",
+            "واحتفظ بها"
+          ],
+          "subtitle": [
+            "اكتب ملاحظتك في مساحة بسيطة"
+          ]
+        }
+      }
+    },
+    {
+      "id": "saved",
+      "locales": {
+        "en": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "SAVE ON THIS DEVICE",
+          "title": [
+            "One click.",
+            "A note to keep."
+          ],
+          "subtitle": [
+            "Save locally and return to your words."
+          ]
+        },
+        "fr": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "ENREGISTREZ SUR CET APPAREIL",
+          "title": [
+            "Un clic.",
+            "Une idée conservée."
+          ],
+          "subtitle": [
+            "Enregistrez et retrouvez votre note."
+          ]
+        },
+        "ar": {
+          "capture": "captures/saved.png",
+          "uiLocale": "en",
+          "kicker": "احفظ على هذا الجهاز",
+          "title": [
+            "بنقرة واحدة",
+            "تبقى فكرتك معك"
+          ],
+          "subtitle": [
+            "احفظ محلياً وعُد إلى ملاحظتك"
+          ]
+        }
+      }
+    }
+  ],
+  "featureGraphic": {
+    "capture": "captures/saved.png",
+    "uiLocale": "en",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "width": 390,
+      "height": 600
+    },
+    "design": {
+      "theme": "dark",
+      "background": "glow"
+    },
+    "locales": {
+      "en": {
+        "tagline": [
+          "Write it down.",
+          "Find it saved."
+        ]
+      },
+      "fr": {
+        "tagline": [
+          "Notez vos idées.",
+          "Retrouvez-les."
+        ]
+      },
+      "ar": {
+        "tagline": [
+          "دوّن أفكارك",
+          "واحفظها بسهولة"
+        ]
+      }
+    }
+  }
+}

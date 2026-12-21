@@ -1,113 +1,186 @@
 ---
 name: screenloom
-description: Create polished, localized Google Play or App Store screenshot sets from real app captures, with brand styling, benefit-led copy, reproducible exports and optional authorized listing submission. Use for store marketing screenshots and listing artwork, rather than redesigning the app itself.
+description: Create polished, localized App Store and Google Play screenshot sets, Play feature graphics and fastlane-ready exports from REAL app captures, in the app's own palette and fonts, with contrast, glyph and layout checks and a provenance manifest. Use whenever the user wants store screenshots, listing artwork, ASO images, iPhone/iPad/Android screenshot sizes, a feature graphic, localized or RTL store images, or to refresh/translate existing store art, even if they only say "make my app look good on the store". Not for redesigning the app UI itself.
+license: MIT
+compatibility: Requires Node.js 22+ and local file access; installs two pinned npm packages (sharp, @resvg/resvg-js) inside this skill folder.
 ---
 
-# Screenloom — App Store Screenshots
+# Screenloom: store artwork from real screens
 
-Turn the app's useful actions into a convincing visual story. Keep the interface
-authentic and make the surrounding artwork feel like the project's own brand.
+Turn the app's useful actions into a convincing visual story. Keep every
+interface pixel authentic and make the surrounding artwork feel like the app's
+own brand. The engine in this folder does the repeatable parts (palette scan,
+layout, typesetting, contrast, glyph coverage, exports) and refuses the unsafe
+ones; your job is the judgment: which states to capture, what is true to
+claim, and whether the result looks right.
 
-This skill ships with **Screenloom by Yovi Labs**. For first-time setup, read
-[the skill README](README.md), run `npm ci` from this skill directory and use
-its pinned dependencies. Examples live in `examples/`. Do not install
-unpinned alternatives when the packaged lockfile is available.
+## Setup (once per install)
 
-## Establish the target
+All commands run from **this skill's folder** (in Claude Code:
+`${CLAUDE_SKILL_DIR}`). Use the pinned lockfile; do not install alternatives.
 
-Inspect the current project's instructions, app, brand assets and existing store
-artwork. Determine the destination store, requested locales, supported **app**
-languages, intended version and whether the request includes publication.
-Infer these from connected sources and the repository before asking questions.
-Do not carry a previous project's colors, package name, links or credentials
-into this one. Respect its local installation and emulator constraints.
+```sh
+npm ci --no-audit --no-fund
+node scripts/screenloom.cjs doctor        # node, sharp, resvg, fonts
+```
 
-Choose a short feature story, usually four to six cards. Start with the core
-value, then show a useful workflow, the result and a reason to return. For a
-learning app this might be path → lesson → references → quiz → progress.
-For another product, select its own real value. Profile, language selection and
-theme settings seldom deserve the lead unless they are core to that product.
+`node scripts/screenloom.cjs --help` lists every command. Exact flags and
+outputs are in [references/cli.md](references/cli.md). Every command prints
+JSON or plain text, exits non-zero on failure, and starts its error message
+with a code such as `error[E_CONTRAST]`. Use the code to decide the fix.
 
-## Capture credible app states
+## Workflow
 
-- Use the actual app and an appropriate, functioning environment. Verify the
-  catalogue/data is populated before taking marketing captures. An empty,
-  loading, error or unavailable state is a reason to investigate or choose a
-  different working feature, not to invent content over its pixels.
-- Use available supported computer/browser controls for UI actions. Prefer an
-  existing emulator/device. Capture at its native resolution; a platform capture
-  command may save pixels but should not bypass the approved UI interaction API.
-- Walk through the real interaction to show selection, completion or progress.
-  Use an authorized demo/test context where possible. Preserve existing user
-  data, and record which state was changed. Do not manufacture metrics,
-  testimonials, reviews, approvals or functionality.
-- Keep original captures separate from exports. Crop unrelated chrome when
-  useful, preserve the screenshot's aspect ratio, and leave app labels and
-  numbers intact. A cropped panel should be described as an interface detail
-  rather than an exact full-device screenshot.
+### 1. Establish the target
 
-## Design and localize
+Read the project's instructions, app, brand assets and existing store art.
+Work out the destination stores and devices, the requested marketing locales,
+the app's **actual** UI languages, the version being shown, and whether
+publishing is in scope. Infer from the repo and connected sources before
+asking. Never carry a previous project's colors, names, links or credentials
+into this one.
 
-Use the app's real logo, palette and typography. A reliable treatment is a
-small brand lockup, a large two-line benefit headline, one or two short support
-lines and a generously sized real screen in a restrained device frame. Rotate
-brand backgrounds for rhythm. Make the first cards understandable at store
-thumbnail size. A competitor can inform hierarchy; do not copy its identity.
+Pick store targets from [references/store-targets.md](references/store-targets.md)
+(`play-phone`, `play-tablet`, `ios-6.9`, `ios-6.5`, `ipad-13`, or a custom
+size). One config renders all of them. Sizes change, so confirm the store's
+live specification before submitting.
 
-Write specific benefits supported by the visible feature. Use idiomatic copy
-for every requested locale, including accents and punctuation. Check all
-requested languages explicitly; do not silently omit one or imply an
-unsupported app language. If French marketing uses an English app capture,
-disclose the available app languages clearly in the image and listing text.
-Do not paint a fictional French interface over an English screenshot.
+Choose a short story, usually four to six cards: the core value, a useful
+workflow, the result, and a reason to return. Settings, profile and language
+pickers rarely deserve a card unless they are the product.
 
-For Arabic and other RTL locales, use a font with actual glyph coverage and
-shaping, align the marketing text appropriately, and inspect rendered reading
-order. Do not reverse strings manually or assume translated captions make an
-LTR app capture RTL. Keep cross-locale claims and feature order consistent.
+### 2. Capture credible app states
 
-For a repeatable layout, use [scripts/render.cjs](scripts/render.cjs). Read
-[references/render-config.md](references/render-config.md) for setup and the
-schema, then adapt [assets/config.example.json](assets/config.example.json) to
-the project. This helper creates a new vector composition and typesets copy
-around unaltered captures; it does not redesign the UI. Use the available image
-generation workflow when the task needs generated raster art or image editing,
-then preserve authentic app captures in the final composition.
+- Use the real app in a working environment, with populated data. An empty,
+  loading or error state is a reason to investigate or pick another feature,
+  never a reason to paint content over its pixels.
+- Drive the UI through supported browser, emulator or device controls and
+  capture at native resolution. Use a demo or test account where possible,
+  preserve the user's data, and note what you changed.
+- Never manufacture metrics, reviews, testimonials, awards or features.
+- Keep the original captures outside the output folder. Crops are recorded
+  in the manifest; the capture's aspect ratio is always preserved.
 
-The renderer exports numbered RGB PNGs, per-locale contact sheets and a manifest
-with capture hashes, crop rectangles, UI languages and export hashes. It takes
-local assets and does not upload anything. Choose a fresh output directory;
-use its explicit overwrite option only for regenerating owned exports.
+### 3. Learn the app's palette
 
-## Verify and hand off
+```sh
+node scripts/screenloom.cjs palette /path/to/app --captures /path/to/captures
+```
 
-Before publishing, check the destination store's current official image limits
-and device-size requirements. A 1080 × 1920 export is a useful Android portrait
-default, not a universal iPhone/App Store submission size.
+Compare the suggestion with the icon, the brand assets and the screens you
+can see. Captures are ground truth; ignore colors that only appear in test
+fixtures. Record where each color came from in `brand.paletteSource`. See
+[references/app-palette.md](references/app-palette.md) for role mapping,
+light/dark apps and honest contrast fixes.
 
-Inspect every locale's contact sheet and representative full-size images.
-Check text clipping, Arabic shaping, legibility, truthful feature claims,
-consistent order, correct locale-to-capture mapping and complete UI panels.
-Check dimensions, format, color mode, transparency and file sizes against the
-chosen store's requirements. Script checks do not replace visual inspection.
+### 4. Scaffold and write the config
 
-Deliver the images, previews, manifest and project-specific generation config
-or script. Include a portable archive when useful. Keep app data, credentials,
-customer captures and signing keys out of this reusable skill and its archive.
-Commit/push project artwork only within the conversation's authorized scope.
-Do not rebuild a binary merely to update listing artwork.
+```sh
+node scripts/screenloom.cjs init /path/to/app --captures /path/to/captures \
+  --config /path/to/app/store-art/screenloom.json --locales en,fr,ar --targets play-phone,ios-6.9
+```
+
+`init` writes one slide per capture (sorted by filename), the scanned palette,
+bundled Noto fonts and placeholder copy marked `TODO`. The renderer refuses
+`TODO` text, so you cannot ship placeholders by accident. Keep configs,
+captures and exports in the **project**, never inside this skill folder.
+
+Then edit the config (schema: [schema/screenloom.schema.json](schema/screenloom.schema.json),
+keys: [references/render-config.md](references/render-config.md)):
+
+- **Copy:** a two-line benefit headline, one or two short support lines and
+  an optional kicker per card. Be specific and truthful about what the
+  capture actually shows. Write idiomatic copy in every requested locale,
+  with correct accents and punctuation. Do not omit a locale silently.
+- **Language honesty:** set `uiLocale` to the language visible in each
+  capture. If French marketing frames an English UI, `appLanguageNotice` is
+  required and is drawn on the card ("Application en anglais uniquement").
+  Never paint a fictional translated UI over a real capture.
+- **RTL:** set `direction: "rtl"` and a font that really covers the script.
+  Never reverse strings by hand.
+- **Design:** mix `classic`, `spotlight`, `split` and `minimal` for rhythm;
+  backgrounds `rings`/`grid`/`glow`/`plain`; devices `frame`/`bare`/`outline`.
+  Every treatment draws its colors from the app palette. Make the first two
+  cards readable at thumbnail size.
+- **Fonts:** prefer the app's own licensed fonts. Never bundle proprietary
+  fonts without permission.
+- **Feature graphic** (Google Play): add `featureGraphic` with a localized
+  `tagline` and optionally a real capture. It renders 1024×500 per locale.
+
+### 5. Validate, then render
+
+```sh
+node scripts/screenloom.cjs validate store-art/screenloom.json
+node scripts/screenloom.cjs render store-art/screenloom.json --out store-art/v1
+```
+
+`validate` runs the full layout pipeline and writes nothing. It catches copy
+that does not fit or falls below minimum size, collisions with the capture,
+contrast below 4.5:1 (3:1 for large text), missing glyphs, crops out of
+bounds, undisclosed UI language and placeholder copy. Fix the cause rather
+than working around it: shorten copy, choose another template, or pick a
+stronger color **that exists in the app**. Never shrink text or swap in
+unrelated colors to get past contrast.
+
+`render` writes numbered RGB PNGs per target and locale, contact sheets,
+feature graphics and `manifest.json`, with source and export SHA-256 hashes,
+crops, palettes and every measured contrast ratio. Writes are atomic and
+locked, and the renderer never overwrites a source file. Use a fresh `--out`;
+`--overwrite` regenerates its own exports and `--prune` removes ones that are
+no longer in the set.
+
+### 6. Inspect like a reviewer
+
+Scripts do not replace looking. Open every `preview-<locale>.png` contact
+sheet and at least one full-size card per locale, per target and per distinct
+template. Check:
+
+- shaping and reading order for RTL locales
+- accents and punctuation
+- clipping and legibility
+- that the crop shows the complete UI panel
+- that each locale's card uses the right capture
+- that claims are true, and the same claims in the same order across locales
+- that the palette still reads as this app
+
+Read the `warnings` in the manifest: a glyph falling back to another font is
+allowed but deserves a look.
+
+### 7. Export and hand off
+
+```sh
+node scripts/screenloom.cjs export store-art/v1 --to fastlane --dest fastlane \
+  --locale en=en-US --locale fr=fr-FR
+```
+
+This copies verified files into the folders fastlane `supply` (Play) and
+`deliver` (App Store) read from. It re-hashes every file against the manifest
+and refuses to overwrite unless you pass `--overwrite`. Check store locale
+codes against fastlane's supported list.
+
+Deliver the images, contact sheets, manifest and the project's config. Keep
+credentials, customer data and signing keys out of the artwork and out of this
+skill. Commit or push only within the authorized scope. New artwork never
+requires rebuilding the app binary.
 
 ## Optional store submission
 
-Publish only when the conversation authorizes that destination and change.
-Existing authorization persists; do not invent an extra approval step. Creating
-artwork alone does not authorize changing the app package, production track,
-privacy declarations, billing or release rollout settings.
+Publish only when the conversation authorizes that exact destination and
+change. Making artwork does not authorize changing the app package, release
+tracks, pricing, privacy declarations or rollout. For Google Play, read
+[references/store-upload.md](references/store-upload.md). Verify each locale's
+saved image order against the manifest, keep a screenshot as proof of the
+external change, and distinguish clearly between saved draft, submitted, in
+review and live. Do not resubmit to hurry a review.
 
-For Google Play, read [references/store-upload.md](references/store-upload.md).
-Use an appropriate connector when sufficient, otherwise the supported browser
-API. Verify each locale's actual saved image order and final submission state.
-Save browser proof of external changes and show it in the final response.
-Distinguish saved draft, submitted, approved and publicly live. Stop after the
-authorized submission is visibly confirmed; an external review is not a reason
-to resubmit repeatedly or promise background monitoring that is not scheduled.
+## When something fails
+
+| Code | Meaning | Usual fix |
+| --- | --- | --- |
+| `E_LAYOUT` | Copy does not fit, is too small, or collides with the capture | Shorten the copy, use fewer lines, or switch template (`split` gives copy more room) |
+| `E_CONTRAST` | A text line is below its WCAG threshold | Use a stronger color from the app's own tokens; re-run `palette` |
+| `E_GLYPH` | A character exists in none of the fonts | Add a font that covers the script, or fix a stray character |
+| `E_CONFIG` | Invalid or incomplete config, `TODO` copy, undisclosed UI language | Follow the message; check the schema |
+| `E_OUTPUT` | Output not empty, stale files, locked, or linked to a source | Use a fresh `--out`, or `--overwrite --prune`; delete a lock only if a run crashed |
+| `E_DEPS` | sharp or resvg missing | `npm ci` in this folder, or `--tools <dir>` |
+| `E_EXPORT` | A file is missing or changed since render, or the destination exists | Re-render, or pass `--overwrite` deliberately |

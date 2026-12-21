@@ -1,0 +1,12 @@
+{
+  "name": "screenloom",
+  "description": "Screenloom by Yovi Labs",
+  "owner": { "name": "Yovi Labs", "url": "https://github.com/yovi-labs" },
+  "plugins": [
+    {
+      "name": "screenloom",
+      "source": "./",
+      "description": "Store screenshots, Play feature graphics and fastlane exports from real app captures."
+    }
+  ]
+}

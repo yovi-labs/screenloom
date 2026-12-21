@@ -9,12 +9,15 @@
 
 **Real screens. Store-ready.**
 
-A Codex skill that turns real app captures into branded, localized Google Play and App Store screenshot sets.
+An agent skill for Claude Code, Codex and other coding agents. It turns real
+app captures into branded, localized App Store and Google Play screenshot
+sets, Play feature graphics and fastlane-ready folders.
 
 ![Node 22+](https://img.shields.io/badge/Node.js-22%2B-339933)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![test](https://github.com/yovi-labs/screenloom/actions/workflows/test.yml/badge.svg)](https://github.com/yovi-labs/screenloom/actions/workflows/test.yml)
 
-[Install](#install-in-codex) · [Quick start](#quick-start) · [Samples](#real-sample-captures) · [Privacy](PRIVACY.md) · [Support](SUPPORT.md)
+[Install](#install) · [Quick start](#quick-start) · [Docs](#documentation) · [Samples](#real-sample-captures) · [Privacy](PRIVACY.md) · [Support](SUPPORT.md)
 
 </div>
 
@@ -22,99 +25,142 @@ A Codex skill that turns real app captures into branded, localized Google Play a
 
 ## Features
 
-- Composes benefit-led marketing copy around unaltered app captures.
-- Preserves screenshot proportions and records any explicit crop.
-- Supports localized copy and Arabic shaping with RTL text alignment.
-- Distinguishes marketing languages from the app's actual UI languages.
-- Exports ordered RGB PNGs, contact sheets and capture/output SHA-256 hashes.
-- Rejects missing translations, invalid crops, overly long text and accidental
-  overwrites, including attempts to overwrite input assets.
+Screenloom is a skill (the workflow and judgment rules for the agent) backed
+by a small engine. The engine handles the repeatable parts and refuses the
+unsafe ones:
 
-Copy an example config into your project's artwork directory and replace its
-captures, brand, fonts and copy with authorized assets and truthful benefits.
-Config paths resolve relative to the JSON file. Use a fresh output directory.
-See the [configuration reference](skills/screenloom/references/render-config.md)
-and [skill workflow](skills/screenloom/SKILL.md).
+- **Palette scan.** Learns the app's colors from its source code and captures,
+  and records where each color came from.
+- **Store sizes from one config.** Google Play phone and tablet, iPhone 6.9″
+  and 6.5″, iPad 13″, or custom sizes.
+- **Play feature graphic.** A 1024 × 500 banner with a localized tagline and an
+  optional real capture.
+- **Four layouts.** `classic`, `spotlight`, `split` and `minimal`, each with
+  dark/light themes, background treatments and device frames. Every color
+  comes from the app's palette.
+- **Text that holds up.** Copy is fitted to the real glyph widths, and every
+  line's contrast is measured. Text below 4.5:1 (3:1 for large text) is
+  refused.
+- **Glyph check.** Each font's character map is read before rendering, so
+  missing glyphs (empty boxes) fail before any image is drawn.
+- **Honest localization.** Arabic and other RTL scripts are shaped properly.
+  If a translated card frames an untranslated UI, a visible notice is required.
+  Placeholder copy such as `TODO` is refused.
+- **Safe, traceable output.** Writes are staged and locked, and an export can
+  never overwrite a source file. `manifest.json` records SHA-256 hashes of every
+  capture and export.
+- **fastlane export.** Copies each file into the folder layout fastlane uploads
+  from, after checking it against the manifest hash.
 
 ## Real sample captures
 
 The examples use browser captures of the included, functional
 [sample notebook](skills/screenloom/examples/demo.html). A note was typed and
-saved through its actual UI, and persistence was verified by reloading.
-The notebook supports English only; French and Arabic artwork explicitly
-discloses that fact. It is a distributable renderer example, not a customer app.
+saved through its real UI, and persistence was verified by reloading. The
+notebook supports English only, so the French and Arabic artwork discloses
+that on every card.
 
 ![English example](skills/screenloom/examples/expected/preview-en.png)
 ![Arabic example](skills/screenloom/examples/expected/preview-ar.png)
+![Layout variants](skills/screenloom/examples/expected/preview-variants-en.png)
+![Feature graphics](skills/screenloom/examples/expected/feature-graphics.png)
 
-## Install in Codex
+## Install
 
-Ask Codex:
+### Claude Code (plugin)
 
-> Use skill-installer to install https://github.com/yovi-labs/screenloom/tree/main/skills/screenloom
+```text
+/plugin marketplace add yovi-labs/screenloom
+/plugin install screenloom@screenloom
+```
 
-Or clone this repository and copy the entire `skills/screenloom` folder into
-your Codex skills directory (`~/.codex/skills/screenloom`, or the equivalent
-under your configured CODEX_HOME). The skill is self-contained; keep its
-scripts, examples, fonts, notices and dependency files together.
-
-From the installed `screenloom` folder, install its pinned dependencies:
+Then install the pinned rendering dependencies once, inside the installed skill
+folder. Ask Claude to do it ("set up screenloom"), or run it yourself:
 
 ```sh
+cd ~/.claude/plugins/cache/screenloom/screenloom/<version>/skills/screenloom
 npm ci --no-audit --no-fund
 ```
 
-Requires Node.js 22 or newer and a local execution environment. Invoke it as
-`$screenloom` after your client discovers the installed skill.
+### Claude Code (personal skill), Codex and other agents
+
+Copy the whole `skills/screenloom` folder into your agent's skills directory,
+then run `npm ci` inside it:
+
+| Agent | Skills directory |
+| --- | --- |
+| Claude Code | `~/.claude/skills/screenloom` (or `.claude/skills/` in a project) |
+| Codex | `~/.codex/skills/screenloom` (or ask Codex: *use skill-installer to install https://github.com/yovi-labs/screenloom/tree/main/skills/screenloom*) |
+
+The folder is self-contained. Keep its scripts, schema, examples, fonts and
+notices together. Requires **Node.js 22+**.
 
 ## Quick start
-
-From a clone of this repository:
 
 ```sh
 cd skills/screenloom
 npm ci --no-audit --no-fund
-node scripts/render.cjs examples/all-locales.json --out output/sample
+node scripts/screenloom.cjs doctor
+node scripts/screenloom.cjs render examples/stores.json --out output/stores
+node scripts/screenloom.cjs export output/stores --to fastlane --dest output/fastlane --locale en=en-US --locale fr=fr-FR
 ```
 
-The result is two ordered 1080 × 1920 screenshots per locale, three contact
-sheets and a JSON provenance manifest. Single-locale configurations are
-`examples/en.json`, `examples/fr.json` and `examples/ar.json`.
+For your own app:
 
-Run `npm test` from the skill folder to check its example exports and validation
-safeguards. Tests use temporary directories and remove their generated files.
+```sh
+node scripts/screenloom.cjs init ../my-app --captures ../my-app/captures \
+  --config ../my-app/store-art/screenloom.json --locales en,fr --targets play-phone,ios-6.9
+# replace the TODO copy with true, specific benefits, then:
+node scripts/screenloom.cjs validate ../my-app/store-art/screenloom.json
+node scripts/screenloom.cjs render ../my-app/store-art/screenloom.json --out ../my-app/store-art/v1
+```
 
-Example prompt:
+Or just ask your agent:
 
-> Use $screenloom to create English, French and Arabic store artwork from my
-> real app captures. Use my brand and make the app's supported UI languages clear.
+> Use screenloom to make English, French and Arabic App Store and Play
+> screenshots from my real app captures, plus a Play feature graphic. Match
+> my app's colors and make the supported UI languages clear.
+
+## Documentation
+
+| | |
+| --- | --- |
+| [SKILL.md](skills/screenloom/SKILL.md) | The agent workflow: capture → palette → config → validate → render → inspect → export |
+| [CLI and API](skills/screenloom/references/cli.md) | Every command, flag, exit code and output layout |
+| [Config reference](skills/screenloom/references/render-config.md) | Brand, design variants, targets, fonts, locales, slides, feature graphic |
+| [JSON Schema](skills/screenloom/schema/screenloom.schema.json) | Editor autocomplete: add `"$schema"` to your config |
+| [Store targets](skills/screenloom/references/store-targets.md) | Preset sizes and the store rules they were checked against |
+| [Palette guide](skills/screenloom/references/app-palette.md) | Extracting and verifying the app's colors |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Engine design, render pipeline, extension points |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, ground rules and tests |
 
 ## Limits
 
-This is a portrait composition template, not a universal store compliance tool.
-The included preset is 1080 × 1920; Apple device-specific sizes have not been
-implemented or verified. Check the destination store's current requirements.
-Inspect every locale for copy accuracy, shaping, glyph coverage, legibility and
-layout. Text fitting does not detect every vertical collision or semantic error.
-Rounded frames mask small capture corners. Device capture and store publishing
-require available tools and task-specific authorization; the renderer performs
-neither action automatically.
+These are portrait screenshot templates and a fixed feature-graphic layout,
+not a universal store-compliance tool:
+
+- Store sizes were checked in December 2026. Confirm the live specifications
+  before you submit.
+- Phone captures on iPad cards are allowed, but real iPad captures are better.
+- The palette scan is heuristic. Verify its suggestions against the real app.
+- Automated checks cannot judge whether a translation or claim is true, or
+  catch every layout problem. Inspect every locale, target and template.
+- Capturing devices and publishing to stores need tools and authorization
+  outside the engine. The engine does neither.
 
 ## Privacy and support
 
-The renderer processes local files and makes no network requests or telemetry
-calls. It needs no API key, hosted server or database. Codex usage follows your
-existing account terms; npm contacts package distributors during setup.
-See [privacy behavior](PRIVACY.md), [support](SUPPORT.md) and
-[validation results](VALIDATION.md).
+The engine reads local files and writes only to the folder you choose. It
+makes no network requests and sends no telemetry. npm contacts the package
+registry during setup. See [privacy behavior](PRIVACY.md), [support](SUPPORT.md)
+and [validation results](VALIDATION.md).
 
 ## License
 
-Original code, documentation, demo and artwork: [MIT](LICENSE).
-Included Noto fonts: SIL Open Font License 1.1, with notices beside the fonts.
-Runtime dependency licenses remain separate; see
+Original code, documentation, demo and artwork: [MIT](LICENSE). The included
+Noto fonts are under the SIL Open Font License 1.1, with notices beside the
+fonts. Runtime dependency licenses are separate; see
 [third-party notices](skills/screenloom/THIRD_PARTY_NOTICES.md).
 
-Screenloom is an independent Yovi Labs project, with no implied OpenAI or store
-endorsement. This repository distributes a skill directly through GitHub; it is
-not an approved listing in the OpenAI public plugin directory.
+Screenloom is an independent Yovi Labs project. It implies no endorsement by
+Anthropic, OpenAI, Apple or Google.

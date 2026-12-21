@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/screenloom.schema.json",
   "brand": {
     "name": "Screenloom sample",
     "logo": "../assets/icon-dark.svg",
@@ -7,7 +8,12 @@
       "ink": "#F6F8F2",
       "muted": "#BBD1D4",
       "accent": "#62F5C4"
-    }
+    },
+    "paletteSource": [
+      "examples/demo.html CSS: #F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text",
+      "assets/icon-dark.svg: #62F5C4 on #11243B (dark cards); assets/icon-light.svg: #11243B + #087D66 (light cards)",
+      "real browser captures examples/captures/write.png and saved.png (390 × 760); muted #BBD1D4 derived from ink for dark cards"
+    ]
   },
   "canvas": {
     "width": 1080,
@@ -20,6 +26,14 @@
     ],
     "family": "Noto Sans",
     "loadSystemFonts": false
+  },
+  "design": {
+    "template": "classic",
+    "theme": "dark",
+    "background": "rings",
+    "device": "frame",
+    "align": "start",
+    "notice": "pill"
   },
   "sourceVersion": "Included sample notebook 1.0.0",
   "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",

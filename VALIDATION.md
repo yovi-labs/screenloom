@@ -1,26 +1,52 @@
 # Validation
 
-The renderer was tested on Windows x64 with Node.js v24.22.1. Its code is
-unchanged from the previously tested screenshot skill.
+Screenloom 2.0.0 was tested on Windows x64 with Node.js 24.22.3, from the
+standalone `skills/screenloom` folder with its own `npm ci` dependencies
+(sharp 0.35.5, @resvg/resvg-js 2.6.2).
 
-- Generated six RGB PNGs at 1080 × 1920, with ordered write/save slides for
-  English, French and Arabic, three contact sheets and a provenance manifest.
-- Checked file format, dimensions, absence of alpha, ordering, source/output
-  hashes, crop proportions, UI locale and marketing text direction.
-- Inspected all locale contact sheets and full-size examples, including
-  connected Arabic letters, RTL alignment, French accents and language notices.
-- Exercised missing translations, invalid crops, text overflow, undisclosed UI
-  language mismatch, duplicate slide IDs, unsafe locale paths, landscape canvases,
-  existing outputs and source-asset overwrites. Each was rejected as expected.
-- Checked skill YAML, naming, UI metadata and linked resources with Node.
-- Tested the self-contained skill from a separate installation directory using
-  its own `npm ci` dependencies, without the source app or original plugin package.
+- `npm test` (`test/check.cjs`, 32 checks): all passed. The checks cover:
+  - skill metadata, links, schema/preset parity and the reference docs
+  - the palette scan
+  - the English/French/Arabic and variants renders
+  - rejection cases: missing translation, invalid crop, text overflow,
+    undisclosed UI language, duplicate slides, unsafe locale, landscape canvas,
+    missing palette role, low contrast, unknown design option, canvas plus
+    targets, unknown target, unknown root key, placeholder copy, missing glyph,
+    unsupplied font family, feature graphic without tagline
+  - output safeguards: nonempty output, hardlink guard, stale exports and
+    pruning, lock, abandoned staging
+  - store targets and feature graphics
+  - the dry-run validate
+  - fastlane export, including refusing to overwrite and detecting tampered files
+  - `init` scaffolding
+  - CLI exit and error codes, and `doctor`
+- **Regression:** `examples/all-locales.json` and `examples/variants-en.json`
+  were rendered with 1.1.0 and 2.0.0. All 14 PNGs (cards and contact sheets)
+  had identical SHA-256 hashes. In the suite, the `play-phone` target is
+  asserted to match the classic canvas byte for byte.
+- **Store targets:** `examples/stores.json` rendered 18 cards (Play phone
+  1080×1920, iPhone 6.9″ 1320×2868, iPad 13″ 2064×2752) and three 1024×500
+  feature graphics, all flattened RGB PNGs. Contact sheets and full-size cards
+  were inspected: Arabic shaping and RTL mirroring (including the feature
+  graphic), French accents, and the language notice on French and Arabic.
+- **Schema:** all seven example and template configs validate against
+  `schema/screenloom.schema.json` (Ajv, draft 2020-12). A config with both
+  `canvas` and `targets` is rejected.
+- **Glyph check:** the bundled Noto Sans (3,094 code points) and Noto Naskh
+  Arabic (1,551) parse correctly. Chinese characters in English copy were
+  rejected with `E_GLYPH` before any output was created.
 
-The bundled Skill Creator Python validator requires PyYAML, which was not
-available. Node YAML checks were used instead. macOS/Linux execution and client
-skill discovery were not tested. No claim of universal App Store compatibility,
-perfect translation or complete automatic layout validation is made.
+Store sizes were checked in December 2026 against Apple's App Store Connect
+screenshot specifications and Google Play's preview-assets help. Apple's page
+was only partly readable, so its iPhone sizes need a check against the live
+page.
 
-Real sample captures show the included functional notebook. Save and persistence
-were exercised through its browser UI. French and Arabic marketing accurately
-disclose that the sample UI supports English only.
+Not yet verified:
+
+- macOS and Linux runs. The CI workflow covers them once the repository is pushed.
+- Installing through a live Claude Code marketplace or Codex skill installer.
+- Uploading through fastlane `supply`/`deliver`. Folder layouts follow
+  fastlane's documented conventions, but no upload was run.
+
+Automated checks cannot establish that a translation is accurate, that a
+claim is true, or that every layout case looks good. Inspect the output.

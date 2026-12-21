@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/screenloom.schema.json",
   "brand": {
     "name": "Your App",
     "logo": "brand/icon.svg",
@@ -7,34 +8,49 @@
       "ink": "#F7F5EF",
       "muted": "#D9E2EC",
       "accent": "#D2AA66"
-    }
+    },
+    "paletteSource": [
+      "Replace with real files, tokens and captures: e.g. src/theme/tokens.css (#173A5E background, #F7F5EF ink, #D9E2EC muted, #D2AA66 accent)",
+      "captures/home.png (real app capture)"
+    ]
   },
-  "canvas": { "width": 1080, "height": 1920 },
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
   "fonts": {
     "files": [
-      "fonts/Brand-Regular.ttf",
-      "fonts/Brand-Bold.ttf",
-      "fonts/Arabic-Regular.ttf"
+      "fonts/YourBrand-Regular.ttf",
+      "fonts/YourBrand-Bold.ttf",
+      "fonts/YourArabic-Regular.ttf"
     ],
-    "family": "Noto Sans",
+    "family": "Your Brand",
     "loadSystemFonts": false
+  },
+  "design": {
+    "template": "classic",
+    "theme": "dark",
+    "background": "rings",
+    "device": "frame",
+    "align": "start",
+    "notice": "pill"
   },
   "sourceVersion": "The version actually captured",
   "captureNotes": "Describe the real demo actions used to obtain these states.",
   "locales": {
     "en": {
       "direction": "ltr",
-      "fontFamily": "Noto Sans",
+      "fontFamily": "Your Brand",
       "footer": "Actual app interface"
     },
     "ar": {
       "direction": "rtl",
-      "fontFamily": "Noto Naskh Arabic",
+      "fontFamily": "Your Arabic",
       "footer": "من واجهة التطبيق"
     },
     "fr": {
       "direction": "ltr",
-      "fontFamily": "Noto Sans",
+      "fontFamily": "Your Brand",
       "footer": "Interface réelle en anglais",
       "appLanguageNotice": "Application en arabe et en anglais"
     }
@@ -47,21 +63,34 @@
           "capture": "captures/home-en.png",
           "uiLocale": "en",
           "kicker": "START HERE",
-          "title": ["Find your focus.", "Make it yours."],
-          "subtitle": ["Replace this with a real product benefit."]
+          "title": [
+            "Find your focus.",
+            "Make it yours."
+          ],
+          "subtitle": [
+            "Replace this with a real product benefit."
+          ]
         },
         "ar": {
           "capture": "captures/home-ar.png",
           "uiLocale": "ar",
           "kicker": "ابدأ من هنا",
-          "title": ["ركّز على هدفك", "وتقدّم بخطوة"],
-          "subtitle": ["اكتب هنا فائدة يدعمها التطبيق فعلاً"]
+          "title": [
+            "ركّز على هدفك",
+            "وتقدّم بخطوة"
+          ],
+          "subtitle": [
+            "اكتب هنا فائدة يدعمها التطبيق فعلاً"
+          ]
         },
         "fr": {
           "capture": "captures/home-en.png",
           "uiLocale": "en",
           "kicker": "COMMENCEZ ICI",
-          "title": ["Trouvez votre cap.", "Avancez à votre rythme."],
+          "title": [
+            "Trouvez votre cap.",
+            "Avancez à votre rythme."
+          ],
           "subtitle": [
             "Un avantage réel de votre application.",
             "Application en arabe et en anglais."
@@ -71,6 +100,12 @@
     },
     {
       "id": "result",
+      "design": {
+        "template": "minimal",
+        "theme": "light",
+        "background": "plain",
+        "device": "bare"
+      },
       "colors": {
         "background": "#F7F5EF",
         "ink": "#173A5E",
@@ -82,22 +117,37 @@
           "capture": "captures/result-en.png",
           "uiLocale": "en",
           "kicker": "SEE THE RESULT",
-          "title": ["Make it happen.", "See the difference."],
-          "subtitle": ["Show the actual result of a useful action."]
+          "title": [
+            "Make it happen.",
+            "See the difference."
+          ],
+          "subtitle": [
+            "Show the actual result of a useful action."
+          ]
         },
         "ar": {
           "capture": "captures/result-ar.png",
           "uiLocale": "ar",
           "kicker": "شاهد النتيجة",
-          "title": ["حوّل فكرتك", "إلى نتيجة"],
-          "subtitle": ["اعرض نتيجة حقيقية من التطبيق"]
+          "title": [
+            "حوّل فكرتك",
+            "إلى نتيجة"
+          ],
+          "subtitle": [
+            "اعرض نتيجة حقيقية من التطبيق"
+          ]
         },
         "fr": {
           "capture": "captures/result-en.png",
           "uiLocale": "en",
           "kicker": "VOYEZ LE RÉSULTAT",
-          "title": ["Passez à l’action.", "Voyez le résultat."],
-          "subtitle": ["Montrez une vraie action de l’application."]
+          "title": [
+            "Passez à l’action.",
+            "Voyez le résultat."
+          ],
+          "subtitle": [
+            "Montrez une vraie action de l’application."
+          ]
         }
       }
     }

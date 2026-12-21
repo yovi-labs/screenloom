@@ -1,90 +1,236 @@
-# Deterministic screenshot composition
+# Render configuration
 
-The optional Node helper implements the layout used in this workflow: brand
-lockup, feature kicker, large benefit headline, brief support copy and a real
-capture in a rounded frame. It fits the actual glyph bounds to the text area,
-preserves capture proportions, renders Arabic through the font shaper and
-refuses an undisclosed mismatch between marketing locale and app UI language.
+The renderer composes each card from a brand lockup, a feature kicker, a
+benefit headline, short support copy, a real capture in a device treatment, a
+footer and, when needed, an app-language notice. It fits real glyph bounds to
+the text column, keeps the capture's proportions, shapes Arabic and other RTL
+scripts through the font shaper, enforces text contrast and glyph coverage,
+and refuses a UI-language mismatch that is not disclosed on the card.
+
+Structure is defined by [the JSON Schema](../schema/screenloom.schema.json).
+Add `"$schema"` to a config for editor autocomplete. Commands and outputs are
+in [cli.md](cli.md), and store sizes in [store-targets.md](store-targets.md).
 
 ## Run
 
-From the installed Screenloom skill directory, install the locked dependencies
-and run the example:
-
-```
-npm ci --no-audit --no-fund
-node scripts/render.cjs examples/all-locales.json --out output/sample
+```sh
+node scripts/screenloom.cjs validate store-art/screenloom.json
+node scripts/screenloom.cjs render store-art/screenloom.json --out store-art/v1
 ```
 
-`--tools` names the directory containing `node_modules`; it is optional if the
-modules are already resolvable from the skill or current project. The helper
-does not install software, capture the device or publish to a store.
+If the skill's own `npm ci` cannot be used, install the pinned modules once in
+an isolated folder and pass `--tools`:
 
-From another project's working directory, pass the installed skill directory:
-
-```
-node /path/to/screenloom/scripts/render.cjs store-artwork.json --out branding/store-v1 --tools /path/to/screenloom
+```sh
+npm install --prefix .store-tools --no-save --no-package-lock sharp@0.35.5 @resvg/resvg-js@2.6.2
+node /path/to/screenloom/scripts/screenloom.cjs render store-art.json --out store-art/v1 --tools .store-tools
 ```
 
-Config paths resolve relative to the JSON file. `--out` and `--tools` resolve
-relative to the current working directory. Existing nonempty output directories
-require `--overwrite`; unrelated files are not deleted. Do not target the source
-capture directory. Never include dependency folders in a portable skill bundle.
+The renderer never installs software, captures a device or publishes to a
+store. Output safety (staging, locking, `--overwrite`, `--prune`, the
+hardlink guard) is described in [cli.md](cli.md#render). Never include
+dependency folders in a portable skill bundle.
 
 ## Configuration
 
-Start from [the example](../assets/config.example.json). Replace example paths
-and copy with this project's actual captures and approved branding.
+Start from [the example](../assets/config.example.json) and the sample configs
+in `examples/` (`all-locales.json` for English/French/Arabic, single-locale
+`en.json`/`fr.json`/`ar.json`, and `variants-en.json` for one card per layout).
+Replace example paths and copy with this project's actual captures and
+approved branding.
 
-- `brand.name`: short public wordmark. `brand.logo`: optional local SVG/PNG.
-- `brand.colors`: background, primary text (`ink`), supporting text (`muted`)
-  and accent, as six-digit hex values. Optional `frame`, `frameBorder`,
-  `frameInk`, `frameShine` and `shadow` customize the device treatment.
-  Each slide may override these through `colors`.
-- `canvas`: output width/height, default 1080/1920. Layout uses relative positions
-  and preserves screenshot proportions. Different store dimensions still need
-  visual checking; this template is most suitable for portrait marketing cards.
-- `fonts.files`: local TTF/OTF files for regular/bold and every required script.
-  `fonts.loadSystemFonts` defaults false. Set it true explicitly to use installed
-  fonts; do not assume a named font is present. Do not bundle proprietary fonts
-  without permission. `fonts.family` is the default text family.
-- `locales`: map of locale identifier to `direction`, `fontFamily` and a localized
-  `footer`. Locale names become safe output-folder names, e.g. `en`, `ar`, `fr-FR`.
-- `locales[locale].appLanguageNotice`: required when any capture in that locale
-  uses another app language. It is included visibly in the footer. For example,
-  French marketing around an English capture can say *Application en arabe et
-  en anglais*. Also disclose available app languages in the first card and About
-  copy when this matters to the installation decision.
-- `slides`: ordered array of feature cards. Each has a safe `id`, optional
-  `colors`, optional shared `crop`, and a `locales` entry for every requested
-  locale. Missing translations fail instead of silently disappearing.
-- A slide-localized entry requires `capture`, `uiLocale`, `title` (one/two lines)
-  and `subtitle` (up to two lines); `kicker` is optional. Its `crop` overrides the
-  shared crop. Crops are integer `{left, top, width, height}` rectangles in the
-  displayed image (after EXIF orientation), checked against its actual dimensions. Omitting a crop uses
-  the complete capture. The original image file is never changed.
+### Brand and palette
+
+- `brand.name`: short public wordmark. `brand.logo`: optional local SVG/PNG
+  (per-slide `logo` overrides it, e.g. a light-background variant).
+- `brand.colors` is **required** with all four roles as six-digit hex values:
+  - `background`: page surface behind the card
+  - `ink`: primary text (brand line, first headline line)
+  - `muted`: supporting text (subtitle, footer, sequence)
+  - `accent`: kicker, second headline line, notice text and highlights
+  Extract them from the app itself; see [app-palette.md](app-palette.md).
+- `brand.paletteSource`: string or array of strings recording which app
+  files/captures/tokens the colors came from. Stored in the manifest.
+- Optional derived colors can be overridden with six-digit hex values:
+  `frame`, `frameBorder`, `frameInk`, `frameShine`, `shadow`, `accentSoft`
+  (notice pill surface) and `divider`. When omitted they are computed from
+  the four app roles for the active theme, so no Screenloom colors leak in.
+
+### Design variants
+
+`design` (root, optional) and `slides[].design` (per slide) accept:
+
+| Key | Values | Default |
+| --- | --- | --- |
+| `template` | `classic`, `spotlight`, `split`, `minimal` | `classic` |
+| `theme` | `dark`, `light` | template default |
+| `background` | `rings`, `grid`, `glow`, `plain` | template default |
+| `device` | `frame`, `bare`, `outline` | template default |
+| `align` | `start`, `center` (text column; `start` is right-aligned for RTL) | `start` |
+| `notice` | `pill`, `line` | `pill` |
+
+Template defaults:
+
+| `template` | `theme` | `background` | `device` | Layout |
+| --- | --- | --- | --- | --- |
+| `classic` | `dark` | `rings` | `frame` | Copy block above a framed capture; rings and glow behind it. |
+| `spotlight` | `dark` | `glow` | `frame` | Tighter top copy with a stronger accent glow around the capture. |
+| `split` | `dark` | `grid` | `frame` | Large capture in the upper area, copy block below it. |
+| `minimal` | `light` | `plain` | `bare` | Frameless capture on a plain surface; quiet, editorial. |
+
+A slide's `design` is merged over the root `design`; any key still unset takes
+that template's default. `theme` only selects which derived chrome values and
+shadow strength to use (and is recorded in the manifest) — every color still
+comes from `brand.colors` or the slide's `colors`. Slide `colors` must be a
+complete four-role palette for that card (for example the app's light theme on
+one light card). The dark and minimal-light treatments are layout choices, not
+fixed color sets.
+
+### Targets, canvas, fonts and locales
+
+- `targets`: store presets (`play-phone`, `play-tablet`, `ios-6.9`,
+  `ios-6.5`, `ipad-13`) or custom `{id, width, height, store?}` portrait
+  canvases. Each renders into `<out>/<target>/`. See
+  [store-targets.md](store-targets.md).
+- `canvas`: the v1 single size, default 1080/1920. Portrait only, 320–8192 px
+  per side, height greater than width. Use `canvas` or `targets`, not both.
+  With neither, the default 1080×1920 canvas renders into the flat v1 layout.
+- `fonts.files`: local TTF/OTF/TTC files covering regular and bold weights for
+  every required script. Before rendering, Screenloom reads each font's
+  character map. It stops (`E_GLYPH`) when a character exists in no supplied
+  font, or when a locale's `fontFamily` matches no supplied font. It warns in
+  the manifest when a glyph falls back to another supplied font. `fonts.loadSystemFonts` defaults false; set it true
+  explicitly only after confirming the named fonts are installed. Do not
+  bundle proprietary fonts without permission. `fonts.family` is the default
+  text family when a locale does not set `fontFamily`.
+- Mixed scripts: each text line is set in a single font. When a locale's
+  `fontFamily` is needed for characters `fonts.family` lacks (Arabic, for
+  example), any line that `fonts.family` fully covers, such as a Latin brand
+  name or the `01 / 02` counter, uses `fonts.family`. Lines with the locale's
+  script keep `fontFamily`. A locale whose copy `fonts.family` already covers
+  keeps its own `fontFamily` on every line. Keep Latin words inside a
+  non-Latin line to a minimum: they are drawn with the locale font.
+- `locales`: map of locale identifier (safe folder name, e.g. `en`, `ar`,
+  `fr-FR`) to `direction` (`ltr`/`rtl`), `fontFamily` and a localized
+  `footer`. 1–40 locales per run.
+- `locales[locale].appLanguageNotice`: required whenever any capture in that
+  locale uses another app language. It is included visibly in the footer (in
+  the notice pill or line). For example, French marketing around an English
+  capture can say *Application en anglais uniquement*. Also disclose available
+  app languages in the first card and About copy when this matters to the
+  installation decision.
+
+### Slides and copy
+
+- `slides`: ordered 1–20 cards. Each has a safe `id`, an optional `design`,
+  an optional `logo`, an optional complete `colors` palette, an optional shared
+  `crop`, and a `locales` entry for every requested locale. Missing
+  translations fail instead of silently disappearing.
+- Each `locales[localeId]` entry requires `capture` (local path, relative to
+  the config), `uiLocale` (the app language in that capture), `title` (one or
+  two lines) and `subtitle` (up to two lines); `kicker` is an optional single
+  line. A slide-localized entry may also set its own `crop`. Use separate
+  strings for lines; `\n` inside one string is rejected.
+- Crops are integer `{left, top, width, height}` rectangles in the displayed
+  image (after EXIF orientation), checked against actual capture dimensions.
+  Omitting a crop displays the complete capture. The original image file is
+  never changed; only RGB PNG/JPEG/WebP inputs are normalized via sharp.
 - Optional `sourceVersion` and `captureNotes` record build/environment and how
-  the displayed state was obtained. Do not put credentials or private user data
-  in these fields.
+  the displayed state was obtained. Do not put credentials or private user
+  data in these fields.
 
-The helper reads only local files. It embeds the logo/capture into a new SVG
-composition, then exports flattened RGB PNGs with `sharp` and `@resvg/resvg-js`.
-Fonts below minimum readable sizes or lines that cannot fit cause an error.
+### Feature graphic (Google Play)
+
+`featureGraphic` renders one 1024 × 500 RGB banner per locale
+(`feature-graphic-<locale>.png`): the brand lockup, a localized one- or
+two-line `tagline` (first line ink, second accent), and optionally a real
+capture that bleeds off the bottom edge on the trailing side (on the left for
+RTL).
+
+```json
+"featureGraphic": {
+  "capture": "captures/home.png",
+  "uiLocale": "en",
+  "crop": { "left": 0, "top": 0, "width": 1170, "height": 1800 },
+  "design": { "theme": "dark", "background": "glow", "align": "start" },
+  "locales": {
+    "en": { "tagline": ["Plan less.", "Ship more."] },
+    "fr": { "tagline": ["Planifiez moins.", "Livrez plus."] }
+  }
+}
+```
+
+- A locale entry may set its own `capture`, `uiLocale` and `crop`.
+- With a capture whose `uiLocale` differs from the marketing locale, the
+  locale's `appLanguageNotice` is drawn along the bottom edge.
+- `design.background`: `glow` (default), `rings`, `grid` or `plain`.
+  `align: "center"` applies only without a capture.
+- `colors` may supply another complete app palette.
+- Play shows this banner small and may crop it. Keep the tagline short and
+  avoid putting critical content at the edges.
+
+### Placeholder copy
+
+Copy, footers, `sourceVersion` and `captureNotes` containing `TODO`, `TBD`,
+`FIXME` or "lorem ipsum" are rejected, so scaffolded placeholders never ship.
+
+## Layout and readability checks
+
+The helper reads only local files. It embeds the logo/captures into a new SVG
+composition and exports flattened RGB PNGs with `sharp` and
+`@resvg/resvg-js`. Before writing anything it checks:
+
+- **Width and minimum sizes**: each line must fit the 920 px-wide text column
+  at its design size or scale down to a minimum readable size (headline 64 px,
+  subtitle 26 px, kicker 20 px, brand 24 px, sequence 20 px, footer 16 px,
+  notice 17 px). Text that still does not fit fails with a message to shorten
+  the copy.
+- **Canvas bounds and collisions**: every text baseline/bbox must stay inside
+  the canvas, and copy must not overlap the screenshot's outer device area.
+  There must be enough vertical room for a capture (at least 240 scaled px
+  tall).
+- **Contrast**: each text line's measured contrast against its actual
+  background must reach 3:1 for large text (≥24 px, or bold ≥18.66 px) and
+  4.5:1 for regular text. Failures name the line, colors and ratio, and
+  suggest re-running `screenloom palette`. The manifest records every
+  measured pair.
+- **Language disclosure**: mismatched `uiLocale` without `appLanguageNotice`
+  fails, and the notice is drawn above the footer.
+
 Font coverage and semantic RTL correctness still require visual inspection.
+The manifest rows for `contrast` are `{label, fg, bg, ratio, required, size}`;
+`palette` records the four roles used for that card.
 
 ## Outputs and checks
 
-For each locale: ordered `locale-01-feature.png` files and `preview-locale.png`.
-The manifest records output dimensions, locale direction, actual UI language,
-original capture hash/crop and PNG hash. Output filenames and manifest order
-give the intended upload order, not proof of the store's eventual attachment
-order. Numbering supports localization and reordering after asynchronous uploads.
+The manifest is `schemaVersion: 2` and records the `generator` version. With
+`targets`, the per-locale records sit under `targets.<id>.languages`
+(with `store`, `label` and `dimensions`). Without targets they sit under the
+v1 `languages` key. `featureGraphic` and glyph `warnings` appear when
+present.
 
-Inspect the previews through the available image-viewing tool; inspect at least
-one full-size export per locale and any dense/RTL card. Check the logo, text
-shaping, accents, minimum sizes, crop boundaries and contrast. The helper can
-bound visible text but cannot decide whether claims or translations are true.
+For each locale: ordered `locale-01-feature.png` files and
+`preview-locale.png` (a contact sheet of all cards at 300 px wide, on a neutral
+`#ECEFF2` sheet). `manifest.json` records output `dimensions`,
+`generatedAt`, `sourceVersion`, `captureNotes`, `paletteSource` (from
+`brand.paletteSource`), `captureOrientationNormalized` and `languages` — one
+array per locale of records with `file`, `slide`, resolved `design`,
+`direction`, `uiLocale`, `title`, `subtitle`, `source` (relative to the config),
+`sourceDimensions`, `sourceSha256`, `crop`, `screenBox`, `palette`, `contrast`,
+`textSizes` and `sha256`.
+
+Output filenames and manifest order give the intended upload order, not proof
+of the store's eventual attachment order. Numbering supports localization and
+reordering after asynchronous uploads.
+
+Inspect the previews through the available image-viewing tool; inspect at
+least one full-size export per locale and every distinct template/theme,
+including dense and RTL cards. Check the logo, text shaping, accents, minimum
+sizes, crop boundaries, contrast and that the palette really matches the app.
+The helper can bound visible text and enforce measured contrast, but it cannot
+decide whether claims or translations are true.
 
 Keep generation configs, captures, final files and submission proof in the
-project's own artwork folder when appropriate. This installed skill should stay
-project-neutral and should not collect customer data or private source captures.
+project's own artwork folder when appropriate. This installed skill should
+stay project-neutral and should not collect customer data or private source
+captures.

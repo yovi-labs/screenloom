@@ -17,6 +17,11 @@
     "https://github.com/google/fonts/tree/main/ofl/notosans",
     "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
   ],
+  "paletteSource": [
+    "examples/demo.html CSS (#F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text)",
+    "assets/icon-dark.svg (#62F5C4 on #11243B) and assets/icon-light.svg (#11243B + #087D66)",
+    "examples/captures/write.png and saved.png (390 x 760)"
+  ],
   "captures": {
     "write.png": {
       "sha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d"
