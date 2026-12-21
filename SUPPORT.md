@@ -4,8 +4,8 @@ Report bugs and request improvements through
 [GitHub Issues](https://github.com/yovi-labs/screenloom/issues).
 No response-time commitment is made.
 
-Include your Node.js version, operating system, exact error and a minimal
-non-private config. Do not include credentials, customer screenshots or keys.
+Include the output of `node scripts/screenloom.cjs doctor`, your operating
+system, the exact `error[CODE]` message and a minimal non-private config. Do not include credentials, customer screenshots or keys.
 
 - Missing sharp/resvg: run `npm ci` inside the skill folder, or pass `--tools`
   pointing to the directory where those packages are installed.
@@ -24,3 +24,8 @@ non-private config. Do not include credentials, customer screenshots or keys.
 - Locked output: wait for the other render or remove `.screenloom.lock` only if
   a crashed run left it behind.
 - Arabic: supply a shaping-capable font and visually inspect the result.
+- `E_GLYPH`: a character exists in no supplied font, or `fontFamily` does not
+  match a family inside `fonts.files`. Add a covering font or fix the copy.
+- Placeholder copy: replace every `TODO` that `init` wrote with real copy.
+- `E_EXPORT`: an export changed or went missing after rendering. Re-render, or
+  pass `--overwrite` to replace existing fastlane files deliberately.

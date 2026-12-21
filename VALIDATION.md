@@ -1,44 +1,52 @@
 # Validation
 
-Screenloom 1.1.0 was tested on Windows x64 with Node.js v24.22.1, from the
-standalone `skills/screenloom` folder with its own `npm ci` dependencies.
+Screenloom 2.0.0 was tested on Windows x64 with Node.js 24.22.3, from the
+standalone `skills/screenloom` folder with its own `npm ci` dependencies
+(sharp 0.35.5, @resvg/resvg-js 2.6.2).
 
-- Ran `node scripts/check.cjs` (20 checks): skill metadata, links and standalone
-  docs; palette scan; example and variants renders; rejection cases; overwrite,
-  hardlink, stale-export, lock and staging safeguards. All passed.
-- Palette scan on `demo.html` plus two real captures suggested background
-  `#F6F8F2`, ink `#11243B`, muted `#616E7B` (4.88:1) and accent `#087D66`
-  (4.75:1), minimal/light/plain/bare design, with provenance naming the source
-  and captures. A synthetic low-contrast accent case was lifted to ≥3:1.
-- Generated six RGB PNGs at 1080 × 1920, ordered write/saved slides for English,
-  French and Arabic, three contact sheets and a provenance manifest. Checked
-  format, dimensions, absence of alpha, ordering, source/output hashes, crop
-  proportions, UI locale, marketing direction, design, palette, paletteSource
-  and every measured contrast ratio against 4.5:1 / 3:1 thresholds.
-- Rendered `examples/variants-en.json`: classic (dark rings framed), spotlight
-  (dark glow framed), split (dark grid framed) and minimal (light plain bare with
-  per-slide light palette). Inspected its contact sheet and full-size cards along
-  with the three locale contact sheets: Arabic shaping and RTL alignment, French
-  accents, pill notices, framing and palette matched the app's colors.
-- Exercised missing translations, invalid crops, text overflow, undisclosed UI
-  language mismatch, duplicate slide IDs, unsafe locale paths, landscape canvas,
-  missing palette role, low-contrast accent, unknown design option, existing
-  outputs and source-asset overwrites (including a hardlink). Each was rejected
-  without leaving output behind or changing source bytes.
-- Confirmed stale exports block without `--prune`, leave the previous manifest
-  intact, and are removed by `--overwrite --prune` without touching unrelated
-  files. Confirmed `.screenloom.lock` blocks a concurrent run and abandoned
-  staging folders are cleaned up.
-- The plugin build's 26-check suite (`tools/validate.cjs`) also verified shared
-  files are byte-identical to this standalone copy.
+- `npm test` (`test/check.cjs`, 32 checks): all passed. The checks cover:
+  - skill metadata, links, schema/preset parity and the reference docs
+  - the palette scan
+  - the English/French/Arabic and variants renders
+  - rejection cases: missing translation, invalid crop, text overflow,
+    undisclosed UI language, duplicate slides, unsafe locale, landscape canvas,
+    missing palette role, low contrast, unknown design option, canvas plus
+    targets, unknown target, unknown root key, placeholder copy, missing glyph,
+    unsupplied font family, feature graphic without tagline
+  - output safeguards: nonempty output, hardlink guard, stale exports and
+    pruning, lock, abandoned staging
+  - store targets and feature graphics
+  - the dry-run validate
+  - fastlane export, including refusing to overwrite and detecting tampered files
+  - `init` scaffolding
+  - CLI exit and error codes, and `doctor`
+- **Regression:** `examples/all-locales.json` and `examples/variants-en.json`
+  were rendered with 1.1.0 and 2.0.0. All 14 PNGs (cards and contact sheets)
+  had identical SHA-256 hashes. In the suite, the `play-phone` target is
+  asserted to match the classic canvas byte for byte.
+- **Store targets:** `examples/stores.json` rendered 18 cards (Play phone
+  1080×1920, iPhone 6.9″ 1320×2868, iPad 13″ 2064×2752) and three 1024×500
+  feature graphics, all flattened RGB PNGs. Contact sheets and full-size cards
+  were inspected: Arabic shaping and RTL mirroring (including the feature
+  graphic), French accents, and the language notice on French and Arabic.
+- **Schema:** all seven example and template configs validate against
+  `schema/screenloom.schema.json` (Ajv, draft 2020-12). A config with both
+  `canvas` and `targets` is rejected.
+- **Glyph check:** the bundled Noto Sans (3,094 code points) and Noto Naskh
+  Arabic (1,551) parse correctly. Chinese characters in English copy were
+  rejected with `E_GLYPH` before any output was created.
 
-Limits: macOS/Linux execution, client skill discovery and Apple device-specific
-presets were not tested. The palette scan is a heuristic; verify suggestions
-against the real app. Automated text checks do not establish translation truth,
-complete glyph coverage or every layout case. The bundled Skill Creator Python
-validator requires PyYAML, which was unavailable; Node YAML checks were used.
+Store sizes were checked in December 2026 against Apple's App Store Connect
+screenshot specifications and Google Play's preview-assets help. Apple's page
+was only partly readable, so its iPhone sizes need a check against the live
+page.
 
-Real sample captures show the included functional notebook. Save and persistence
-were exercised through its browser UI; the page now reports unavailable browser
-storage instead of throwing. French and Arabic marketing accurately disclose
-that the sample UI supports English only.
+Not yet verified:
+
+- macOS and Linux runs. The CI workflow covers them once the repository is pushed.
+- Installing through a live Claude Code marketplace or Codex skill installer.
+- Uploading through fastlane `supply`/`deliver`. Folder layouts follow
+  fastlane's documented conventions, but no upload was run.
+
+Automated checks cannot establish that a translation is accurate, that a
+claim is true, or that every layout case looks good. Inspect the output.

@@ -6,16 +6,18 @@ optional capture images. It writes PNGs, contact sheets and a manifest with
 relative source paths, hashes, crops, UI languages, design settings, palette
 roles and sources, measured contrast ratios and supplied copy/notes, plus
 temporary staging files and a lock file inside the chosen output directory.
-Review captures and notes for personal information before sharing exports.
+`init` writes the config file you name. `export` copies already-rendered files
+into the fastlane folder you name and never deletes anything. Review captures
+and notes for personal information before sharing exports.
 
-The renderer and palette scan make no network requests, collect no telemetry
-and send no files to Yovi Labs. Files remain on the user's computer until the
-user deletes them. Users control the inputs, output location and deletion.
-Screenloom runs no retention cleanup. npm downloads dependencies during
-installation under the distributors' own policies. Codex or ChatGPT processing
-remains subject to the user's host settings and applicable OpenAI terms and
-policies. Separately authorized store uploads send files to the destination
-store.
+The Screenloom engine (all CLI commands) makes no network requests, collects
+no telemetry and sends no files to Yovi Labs. Files remain on the user's
+computer until the user deletes them. Users control the inputs, output
+location and deletion. Screenloom runs no retention cleanup. npm downloads
+dependencies during installation under the distributors' own policies.
+Processing by an AI agent (for example Claude Code or Codex) remains subject
+to that host's settings, terms and policies. Separately authorized store
+uploads send files to the destination store.
 
 The optional sample notebook saves its entered note in browser localStorage
 under `screenloom-demo-note`; if storage is unavailable the page reports that

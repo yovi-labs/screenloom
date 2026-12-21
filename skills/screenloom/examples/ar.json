@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/screenloom.schema.json",
   "brand": {
     "name": "Screenloom sample",
     "logo": "../assets/icon-dark.svg",

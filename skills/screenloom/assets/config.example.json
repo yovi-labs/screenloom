@@ -1,4 +1,5 @@
 {
+  "$schema": "../schema/screenloom.schema.json",
   "brand": {
     "name": "Your App",
     "logo": "brand/icon.svg",
@@ -13,7 +14,10 @@
       "captures/home.png (real app capture)"
     ]
   },
-  "canvas": { "width": 1080, "height": 1920 },
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
   "fonts": {
     "files": [
       "fonts/YourBrand-Regular.ttf",
@@ -59,21 +63,34 @@
           "capture": "captures/home-en.png",
           "uiLocale": "en",
           "kicker": "START HERE",
-          "title": ["Find your focus.", "Make it yours."],
-          "subtitle": ["Replace this with a real product benefit."]
+          "title": [
+            "Find your focus.",
+            "Make it yours."
+          ],
+          "subtitle": [
+            "Replace this with a real product benefit."
+          ]
         },
         "ar": {
           "capture": "captures/home-ar.png",
           "uiLocale": "ar",
           "kicker": "ابدأ من هنا",
-          "title": ["ركّز على هدفك", "وتقدّم بخطوة"],
-          "subtitle": ["اكتب هنا فائدة يدعمها التطبيق فعلاً"]
+          "title": [
+            "ركّز على هدفك",
+            "وتقدّم بخطوة"
+          ],
+          "subtitle": [
+            "اكتب هنا فائدة يدعمها التطبيق فعلاً"
+          ]
         },
         "fr": {
           "capture": "captures/home-en.png",
           "uiLocale": "en",
           "kicker": "COMMENCEZ ICI",
-          "title": ["Trouvez votre cap.", "Avancez à votre rythme."],
+          "title": [
+            "Trouvez votre cap.",
+            "Avancez à votre rythme."
+          ],
           "subtitle": [
             "Un avantage réel de votre application.",
             "Application en arabe et en anglais."
@@ -100,22 +117,37 @@
           "capture": "captures/result-en.png",
           "uiLocale": "en",
           "kicker": "SEE THE RESULT",
-          "title": ["Make it happen.", "See the difference."],
-          "subtitle": ["Show the actual result of a useful action."]
+          "title": [
+            "Make it happen.",
+            "See the difference."
+          ],
+          "subtitle": [
+            "Show the actual result of a useful action."
+          ]
         },
         "ar": {
           "capture": "captures/result-ar.png",
           "uiLocale": "ar",
           "kicker": "شاهد النتيجة",
-          "title": ["حوّل فكرتك", "إلى نتيجة"],
-          "subtitle": ["اعرض نتيجة حقيقية من التطبيق"]
+          "title": [
+            "حوّل فكرتك",
+            "إلى نتيجة"
+          ],
+          "subtitle": [
+            "اعرض نتيجة حقيقية من التطبيق"
+          ]
         },
         "fr": {
           "capture": "captures/result-en.png",
           "uiLocale": "en",
           "kicker": "VOYEZ LE RÉSULTAT",
-          "title": ["Passez à l’action.", "Voyez le résultat."],
-          "subtitle": ["Montrez une vraie action de l’application."]
+          "title": [
+            "Passez à l’action.",
+            "Voyez le résultat."
+          ],
+          "subtitle": [
+            "Montrez une vraie action de l’application."
+          ]
         }
       }
     }

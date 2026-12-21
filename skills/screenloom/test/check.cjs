@@ -1,12 +1,19 @@
 // Test the installed skill using its own dependencies and distributable inputs.
+// Run: npm test (from the skill folder). Uses temp dirs and removes them.
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const { renderConfig } = require('./render.cjs');
-const { suggest, contrast } = require('./palette.cjs');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const api = require('../lib/index.cjs');
+const { renderConfig, validateConfig, exportFastlane, initConfig } = api;
+const { suggest, contrast } = require('../scripts/palette.cjs');
+const legacy = require('../scripts/render.cjs');
+const cli = path.join(root, 'scripts', 'screenloom.cjs');
+const run = promisify(execFile);
 const sharp = require('sharp');
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const examplesDir = path.join(root, 'examples');
@@ -15,6 +22,7 @@ function absolutize(config, baseDir) {
   const abs = (p) => (path.isAbsolute(p) ? p : path.resolve(baseDir, p));
   if (config.brand?.logo && !/^[a-z]+:\/\//i.test(config.brand.logo)) config.brand.logo = abs(config.brand.logo);
   if (Array.isArray(config.fonts?.files)) config.fonts.files = config.fonts.files.map(abs);
+  if (config.featureGraphic?.capture) config.featureGraphic.capture = abs(config.featureGraphic.capture);
   for (const slide of config.slides ?? []) {
     if (slide.logo) slide.logo = abs(slide.logo);
     for (const entry of Object.values(slide.locales ?? {}))
@@ -47,17 +55,31 @@ async function checkImage(file, record, locale) {
 
 async function main() {
   const skill = await fs.readFile(path.join(root, 'SKILL.md'), 'utf8');
-  assert(/^---\r?\nname: screenloom\r?\ndescription: [^\r\n]+\r?\n---/.test(skill));
+  const front = skill.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  assert(front && /^name: screenloom$/m.test(front[1]));
+  const description = front[1].match(/^description: (.+)$/m)[1];
+  assert(description.length <= 1024, 'description must stay within 1024 characters');
+  assert(skill.split('\n').length < 500, 'keep SKILL.md under 500 lines');
   for (const m of skill.matchAll(/\]\(([^)]+)\)/g))
     if (!m[1].includes('://')) await fs.access(path.resolve(root, m[1]));
   const agent = await fs.readFile(path.join(root, 'agents/openai.yaml'), 'utf8');
   assert(agent.includes('$screenloom'));
-  assert(skill.includes('scripts/palette.cjs') && skill.includes('references/app-palette.md'));
-  const renderConfigDoc = await fs.readFile(path.join(root, 'references/render-config.md'), 'utf8');
-  assert(renderConfigDoc.includes('For a standalone skill') && !renderConfigDoc.includes('For the Screenloom plugin'));
+  for (const ref of ['references/app-palette.md', 'references/cli.md', 'references/store-targets.md', 'references/render-config.md', 'schema/screenloom.schema.json'])
+    assert(skill.includes(ref), `SKILL.md links ${ref}`);
+  const schema = JSON.parse(await fs.readFile(path.join(root, 'schema/screenloom.schema.json'), 'utf8'));
+  assert.equal(schema.$schema, 'https://json-schema.org/draft/2020-12/schema');
+  assert.deepEqual(schema.properties.targets.items.oneOf[0].enum, Object.keys(api.TARGETS));
+  assert.deepEqual(schema.$defs.design.properties.template.enum, ['classic', 'spotlight', 'split', 'minimal']);
+  for (const doc of ['references/render-config.md', 'references/cli.md', 'references/store-targets.md'])
+    for (const m of (await fs.readFile(path.join(root, doc), 'utf8')).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g))
+      if (!m[1].includes('://')) await fs.access(path.resolve(root, path.dirname(doc), m[1]));
+  assert.equal(legacy.renderConfig, renderConfig);
   const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
   assert(/^\d+\.\d+\.\d+$/.test(pkg.version));
-  console.log('PASS: skill metadata, links, agents/openai.yaml and standalone run docs');
+  const pluginManifest = path.join(root, '..', '..', '.claude-plugin', 'plugin.json');
+  if (await fs.access(pluginManifest).then(() => true, () => false))
+    assert.equal(JSON.parse(await fs.readFile(pluginManifest, 'utf8')).version, pkg.version, 'plugin.json version matches package.json');
+  console.log('PASS: skill metadata, links, schema/preset parity, agents/openai.yaml and reference docs');
 
   const baseConfig = JSON.parse(await fs.readFile(path.join(examplesDir, 'all-locales.json'), 'utf8'));
   const variantsConfig = JSON.parse(await fs.readFile(path.join(examplesDir, 'variants-en.json'), 'utf8'));
@@ -88,7 +110,9 @@ async function main() {
     const output = path.join(temp, 'out');
     await fs.writeFile(basePath, JSON.stringify(absolutize(structuredClone(baseConfig), examplesDir)));
     const result = await renderConfig({ configPath: basePath, outDirectory: output, toolDirectory: root });
-    assert.deepEqual(result, { output, locales: ['en', 'fr', 'ar'], screenshots: 6, pruned: 0 });
+    assert.deepEqual(result, {
+      output, locales: ['en', 'fr', 'ar'], targets: ['canvas'], screenshots: 6, featureGraphics: 0, warnings: [], pruned: 0,
+    });
     const manifestBytes = await fs.readFile(path.join(output, 'manifest.json'));
     const manifest = JSON.parse(manifestBytes);
     assert.deepEqual(manifest.paletteSource, baseConfig.brand.paletteSource);
@@ -229,6 +253,123 @@ async function main() {
     assert.equal(staged.screenshots, 3);
     assert(!(await fs.readdir(stageOut)).some((name) => name.startsWith('.screenloom')));
     console.log('PASS: abandoned staging folder removed and no lock left behind');
+
+    // ----- v2: store targets + feature graphic -----
+    const storesConfig = JSON.parse(await fs.readFile(path.join(examplesDir, 'stores.json'), 'utf8'));
+    const storesPath = path.join(temp, 'stores.json');
+    await fs.writeFile(storesPath, JSON.stringify(absolutize(structuredClone(storesConfig), examplesDir)));
+    const storesOut = path.join(temp, 'stores-out');
+    const stores = await renderConfig({ configPath: storesPath, outDirectory: storesOut, toolDirectory: root });
+    assert.deepEqual(stores.targets, ['play-phone', 'ios-6.9', 'ipad-13']);
+    assert.equal(stores.screenshots, 18);
+    assert.equal(stores.featureGraphics, 3);
+    const storesManifest = JSON.parse(await fs.readFile(path.join(storesOut, 'manifest.json'), 'utf8'));
+    assert.equal(storesManifest.schemaVersion, 2);
+    assert.equal(storesManifest.languages, undefined);
+    const expectedDims = { 'play-phone': [1080, 1920], 'ios-6.9': [1320, 2868], 'ipad-13': [2064, 2752] };
+    for (const [id, t] of Object.entries(storesManifest.targets)) {
+      assert.deepEqual(t.dimensions, expectedDims[id]);
+      for (const records of Object.values(t.languages))
+        for (const r of records) {
+          assert(r.file.startsWith(`${id}/`));
+          const bytes = await fs.readFile(path.join(storesOut, r.file));
+          const m = await sharp(bytes).metadata();
+          assert.deepEqual([m.width, m.height, m.channels, m.hasAlpha], [...t.dimensions, 3, false]);
+          assert.equal(hash(bytes), r.sha256);
+          assert(Math.abs(r.screenBox.width / r.screenBox.height - r.crop.width / r.crop.height) < 1e-4);
+          for (const c of r.contrast) assert(c.ratio >= c.required);
+        }
+      await fs.access(path.join(storesOut, id, 'preview-en.png'));
+    }
+    for (const [locale, fg] of Object.entries(storesManifest.featureGraphic)) {
+      const bytes = await fs.readFile(path.join(storesOut, fg.file));
+      const m = await sharp(bytes).metadata();
+      assert.deepEqual([m.width, m.height, m.channels, m.hasAlpha], [1024, 500, 3, false]);
+      assert.equal(hash(bytes), fg.sha256);
+      assert.equal(fg.contrast.some((c) => c.label === 'notice'), locale !== 'en');
+    }
+    console.log('PASS: store targets (Play phone, iPhone 6.9", iPad 13") and 1024×500 feature graphics, RGB, hashed');
+
+    // The play-phone target renders the same pixels as the v1 flat 1080×1920 canvas.
+    const flatManifest = JSON.parse(manifestBytes);
+    for (const r of storesManifest.targets['play-phone'].languages.en) {
+      const flat = flatManifest.languages.en.find((x) => x.slide === r.slide);
+      assert.equal(r.sha256, flat.sha256);
+    }
+    console.log('PASS: play-phone target is pixel-identical to the classic 1080×1920 canvas');
+
+    // Custom target and --target override; canvas + targets together is rejected
+    const custom = await validateConfig({
+      configPath: storesPath, toolDirectory: root, targets: [{ id: 'tall', width: 1200, height: 2600 }],
+    });
+    assert.deepEqual(custom.targets, ['tall']);
+    assert(custom.files.includes('tall/en/en-01-write.png'));
+    await rejected('canvas with targets', (c) => (c.targets = ['play-phone']), /either canvas or targets/);
+    await rejected('unknown target', (c) => { delete c.canvas; c.targets = ['ios-9']; }, /Unknown target/);
+    await rejected('unknown root key', (c) => (c.sparkle = true), /Unknown config key/);
+    await rejected('placeholder copy', (c) => (c.slides[0].locales.en.title = ['TODO: headline']), /placeholder/);
+    await rejected('missing glyph', (c) => (c.slides[0].locales.en.subtitle = ['Notes 保存']), /Missing glyphs[\s\S]*U\+4FDD/);
+    await rejected('font family not supplied', (c) => (c.locales.en.fontFamily = 'Comic Neue'), /not in fonts\.files/);
+    await rejected('feature graphic without tagline', (c) => {
+      c.featureGraphic = { locales: { en: {}, fr: { tagline: ['x'] }, ar: { tagline: ['x'] } } };
+    }, /featureGraphic\/en tagline/);
+
+    // Dry run writes nothing
+    const dryOut = path.join(temp, 'dry-out');
+    const dry = await validateConfig({ configPath: basePath, outDirectory: dryOut, toolDirectory: root });
+    assert.equal(dry.dryRun, true);
+    assert.equal(dry.files.length, 6);
+    await assert.rejects(() => fs.access(dryOut), { code: 'ENOENT' });
+    console.log('PASS: validate (dry run) checks every card and writes nothing');
+
+    // fastlane export: verified copies, no silent overwrite, tamper detection
+    const fl = path.join(temp, 'fastlane');
+    const exported = await exportFastlane({ from: storesOut, dest: fl, localeMap: api.parseLocaleMap(['en=en-US']) });
+    assert.equal(exported.files.length, 21);
+    assert(exported.files.includes('metadata/android/en-US/images/phoneScreenshots/01_en-US.png'));
+    assert(exported.files.includes('metadata/android/ar/images/featureGraphic.png'));
+    assert(exported.files.includes('screenshots/en-US/02_ipad-13_saved.png'));
+    assert.equal(
+      hash(await fs.readFile(path.join(fl, 'screenshots/fr/01_ios-6.9_write.png'))),
+      storesManifest.targets['ios-6.9'].languages.fr[0].sha256
+    );
+    await assert.rejects(() => exportFastlane({ from: storesOut, dest: fl }), /exists; pass --overwrite/);
+    await fs.appendFile(path.join(storesOut, 'ipad-13/en/en-01-write.png'), 'x');
+    await assert.rejects(
+      () => exportFastlane({ from: storesOut, dest: path.join(temp, 'fl2'), dryRun: true }),
+      /does not match its manifest hash/
+    );
+    console.log('PASS: fastlane export copies verified files, refuses overwrite and detects tampering');
+
+    // init scaffolds a config that refuses to render until the TODO copy is replaced
+    const initCfg = path.join(temp, 'init', 'screenloom.json');
+    const init = await initConfig({ project: demoApp, captures: path.join(demoApp, 'captures'), out: initCfg, locales: ['en'], name: 'Demo' });
+    assert.equal(init.slides, 2);
+    await assert.rejects(() => validateConfig({ configPath: initCfg, toolDirectory: root }), /placeholder/);
+    const scaffold = JSON.parse(await fs.readFile(initCfg, 'utf8'));
+    assert.deepEqual(scaffold.brand.colors.background, '#F6F8F2');
+    scaffold.sourceVersion = 'Demo 1.0';
+    scaffold.captureNotes = 'Typed and saved a note.';
+    scaffold.locales.en.footer = 'Real capture';
+    for (const s of scaffold.slides)
+      Object.assign(s.locales.en, { kicker: 'NOTES', title: ['Write it.', 'Keep it.'], subtitle: ['Saved on this device.'] });
+    await fs.writeFile(initCfg, JSON.stringify(scaffold));
+    assert.equal((await validateConfig({ configPath: initCfg, toolDirectory: root })).screenshots, 2);
+    await assert.rejects(() => initConfig({ project: demoApp, captures: path.join(demoApp, 'captures'), out: initCfg }), /exists/);
+    console.log('PASS: init scaffolds palette + slides, blocks TODO copy, renders once copy is real');
+
+    // CLI contract: usage errors exit 2, failures exit 1 with error[CODE]
+    const exitOf = (args) =>
+      run(process.execPath, [cli, ...args]).then(() => 0, (e) => ({ code: e.code, stderr: e.stderr }));
+    const usageErr = await exitOf(['render', basePath]);
+    assert.equal(usageErr.code, 2);
+    assert.match(usageErr.stderr, /error\[E_USAGE\]: --out is required/);
+    const outputErr = await exitOf(['render', basePath, '--out', output]);
+    assert.equal(outputErr.code, 1);
+    assert.match(outputErr.stderr, /error\[E_OUTPUT\]/);
+    const doctorRun = await run(process.execPath, [cli, 'doctor', '--json']);
+    assert.equal(JSON.parse(doctorRun.stdout).ok, true);
+    console.log('PASS: CLI exit codes and error codes; doctor reports a healthy runtime');
     console.log('All Screenloom skill checks passed.');
   } finally {
     const resolved = path.resolve(temp);

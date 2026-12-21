@@ -1,49 +1,35 @@
-# Deterministic screenshot composition
+# Render configuration
 
-The optional Node helper implements the layouts used in this workflow: brand
-lockup, feature kicker, benefit headline, brief support copy, a real capture
-in a device treatment, a footer and an optional app-language notice. It fits
-actual glyph bounds to the text area, preserves capture proportions, renders
-Arabic through the font shaper, enforces text contrast and refuses an
-undisclosed mismatch between marketing locale and app UI language.
+The renderer composes each card from a brand lockup, a feature kicker, a
+benefit headline, short support copy, a real capture in a device treatment, a
+footer and, when needed, an app-language notice. It fits real glyph bounds to
+the text column, keeps the capture's proportions, shapes Arabic and other RTL
+scripts through the font shaper, enforces text contrast and glyph coverage,
+and refuses a UI-language mismatch that is not disclosed on the card.
+
+Structure is defined by [the JSON Schema](../schema/screenloom.schema.json).
+Add `"$schema"` to a config for editor autocomplete. Commands and outputs are
+in [cli.md](cli.md), and store sizes in [store-targets.md](store-targets.md).
 
 ## Run
 
-For a standalone skill without this package, respect the project environment
-instructions and install the pinned modules once in an isolated folder:
+```sh
+node scripts/screenloom.cjs validate store-art/screenloom.json
+node scripts/screenloom.cjs render store-art/screenloom.json --out store-art/v1
+```
+
+If the skill's own `npm ci` cannot be used, install the pinned modules once in
+an isolated folder and pass `--tools`:
 
 ```sh
 npm install --prefix .store-tools --no-save --no-package-lock sharp@0.35.5 @resvg/resvg-js@2.6.2
-node /path/to/app-store-screenshots/scripts/palette.cjs ../my-app --captures captures --tools .store-tools
-node /path/to/app-store-screenshots/scripts/render.cjs store-artwork.json --out branding/store-v1 --tools .store-tools
+node /path/to/screenloom/scripts/screenloom.cjs render store-art.json --out store-art/v1 --tools .store-tools
 ```
 
-`--tools` names the directory containing `node_modules`; it is optional if the
-modules are already resolvable from the skill or current project. Neither
-helper installs software, captures the device or publishes to a store.
-
-- `--out` (required) resolves relative to the current working directory. Use a
-  fresh directory the first time.
-- Existing nonempty output directories require `--overwrite`. Unrelated files
-  in the directory are never deleted. Do not target the source capture
-  directory.
-- `--prune` (combine with `--overwrite`) removes earlier Screenloom numbered
-  exports, contact sheets and the old manifest that are not part of the new
-  render. Without `--prune`, leftover stale exports stop the run with an error
-  instead of being silently mixed with the new set.
-- Exports are first written to a hidden `.screenloom-tmp-*` staging folder
-  inside `--out`, then moved into place with the manifest last. A failed or
-  interrupted render leaves the previous complete set and manifest untouched;
-  abandoned staging folders are removed on the next run.
-- A `.screenloom.lock` file inside `--out` prevents two renders from writing
-  the same directory at once. A second render fails with the lock holder's
-  PID/time; delete the lock only if a crashed run left it behind.
-- Before replacing any file, the renderer refuses targets whose inode is
-  linked to an input (config, fonts, logos or captures), so a hardlink or
-  symlink in the output cannot overwrite a source asset even with
-  `--overwrite`.
-
-Never include dependency folders in a portable skill bundle.
+The renderer never installs software, captures a device or publishes to a
+store. Output safety (staging, locking, `--overwrite`, `--prune`, the
+hardlink guard) is described in [cli.md](cli.md#render). Never include
+dependency folders in a portable skill bundle.
 
 ## Configuration
 
@@ -100,14 +86,20 @@ complete four-role palette for that card (for example the app's light theme on
 one light card). The dark and minimal-light treatments are layout choices, not
 fixed color sets.
 
-### Canvas, fonts and locales
+### Targets, canvas, fonts and locales
 
-- `canvas`: output width/height, default 1080/1920; portrait only, 320–8192 px
-  per side, height greater than width. Layout uses relative positions and
-  preserves screenshot proportions. Check the destination store's current
-  requirements before export.
-- `fonts.files`: local TTF/OTF files covering regular and bold weights for
-  every required script. `fonts.loadSystemFonts` defaults false; set it true
+- `targets`: store presets (`play-phone`, `play-tablet`, `ios-6.9`,
+  `ios-6.5`, `ipad-13`) or custom `{id, width, height, store?}` portrait
+  canvases. Each renders into `<out>/<target>/`. See
+  [store-targets.md](store-targets.md).
+- `canvas`: the v1 single size, default 1080/1920. Portrait only, 320–8192 px
+  per side, height greater than width. Use `canvas` or `targets`, not both.
+  With neither, the default 1080×1920 canvas renders into the flat v1 layout.
+- `fonts.files`: local TTF/OTF/TTC files covering regular and bold weights for
+  every required script. Before rendering, Screenloom reads each font's
+  character map. It stops (`E_GLYPH`) when a character exists in no supplied
+  font, or when a locale's `fontFamily` matches no supplied font. It warns in
+  the manifest when a glyph falls back to another supplied font. `fonts.loadSystemFonts` defaults false; set it true
   explicitly only after confirming the named fonts are installed. Do not
   bundle proprietary fonts without permission. `fonts.family` is the default
   text family when a locale does not set `fontFamily`.
@@ -140,6 +132,41 @@ fixed color sets.
   the displayed state was obtained. Do not put credentials or private user
   data in these fields.
 
+### Feature graphic (Google Play)
+
+`featureGraphic` renders one 1024 × 500 RGB banner per locale
+(`feature-graphic-<locale>.png`): the brand lockup, a localized one- or
+two-line `tagline` (first line ink, second accent), and optionally a real
+capture that bleeds off the bottom edge on the trailing side (on the left for
+RTL).
+
+```json
+"featureGraphic": {
+  "capture": "captures/home.png",
+  "uiLocale": "en",
+  "crop": { "left": 0, "top": 0, "width": 1170, "height": 1800 },
+  "design": { "theme": "dark", "background": "glow", "align": "start" },
+  "locales": {
+    "en": { "tagline": ["Plan less.", "Ship more."] },
+    "fr": { "tagline": ["Planifiez moins.", "Livrez plus."] }
+  }
+}
+```
+
+- A locale entry may set its own `capture`, `uiLocale` and `crop`.
+- With a capture whose `uiLocale` differs from the marketing locale, the
+  locale's `appLanguageNotice` is drawn along the bottom edge.
+- `design.background`: `glow` (default), `rings`, `grid` or `plain`.
+  `align: "center"` applies only without a capture.
+- `colors` may supply another complete app palette.
+- Play shows this banner small and may crop it. Keep the tagline short and
+  avoid putting critical content at the edges.
+
+### Placeholder copy
+
+Copy, footers, `sourceVersion` and `captureNotes` containing `TODO`, `TBD`,
+`FIXME` or "lorem ipsum" are rejected, so scaffolded placeholders never ship.
+
 ## Layout and readability checks
 
 The helper reads only local files. It embeds the logo/captures into a new SVG
@@ -158,7 +185,7 @@ composition and exports flattened RGB PNGs with `sharp` and
 - **Contrast**: each text line's measured contrast against its actual
   background must reach 3:1 for large text (≥24 px, or bold ≥18.66 px) and
   4.5:1 for regular text. Failures name the line, colors and ratio, and
-  suggest re-running `scripts/palette.cjs`. The manifest records every
+  suggest re-running `screenloom palette`. The manifest records every
   measured pair.
 - **Language disclosure**: mismatched `uiLocale` without `appLanguageNotice`
   fails, and the notice is drawn above the footer.
@@ -168,6 +195,12 @@ The manifest rows for `contrast` are `{label, fg, bg, ratio, required, size}`;
 `palette` records the four roles used for that card.
 
 ## Outputs and checks
+
+The manifest is `schemaVersion: 2` and records the `generator` version. With
+`targets`, the per-locale records sit under `targets.<id>.languages`
+(with `store`, `label` and `dimensions`). Without targets they sit under the
+v1 `languages` key. `featureGraphic` and glyph `warnings` appear when
+present.
 
 For each locale: ordered `locale-01-feature.png` files and
 `preview-locale.png` (a contact sheet of all cards at 300 px wide, on a neutral

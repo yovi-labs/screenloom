@@ -26,7 +26,7 @@ should be matched by one of them; do not invent a third palette.
 ## 2. Run the palette scan
 
 ```sh
-node scripts/palette.cjs /path/to/app --captures /path/to/captures --tools .store-tools
+node scripts/screenloom.cjs palette /path/to/app --captures /path/to/captures --tools .store-tools
 ```
 
 - `--captures` takes a file or directory of real app captures; repeat it for
@@ -106,7 +106,7 @@ card), but never an unrelated palette.
 
 ## 6. Resolve contrast failures honestly
 
-`render.cjs` measures every line's contrast against its actual background
+The renderer measures every line's contrast against its actual background
 and refuses to export when large/bold text is below 3:1 or regular text is
 below 4.5:1 (`notice` is checked against the pill surface). When that happens:
 
