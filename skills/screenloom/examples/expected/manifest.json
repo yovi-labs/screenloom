@@ -1,4 +1,6 @@
 {
+  "schemaVersion": 2,
+  "generator": "screenloom@2.0.0",
   "generatedAt": "2026-12-17T20:09:25.850Z",
   "dimensions": [
     1080,
@@ -116,7 +118,7 @@
             "size": 20
           }
         ],
-        "sha256": "3467f827e4420777db86152683934fe6fd211feb074136b3c8f15be745f92767",
+        "sha256": "5f64c8d03ab088f87f788c5bc9ac4bd5e89962602b86675728f268c72cd0b438",
         "textSizes": [
           {
             "label": "brand",
@@ -250,7 +252,7 @@
             "size": 20
           }
         ],
-        "sha256": "88f2e217f4852be8f3531d39489ac859bb30b9ff2215fdd23d3443ffca7541d7",
+        "sha256": "7df7071d94d6f78eee5fc561f3c91f89f39dd83fef7e8c561d7e6347089b4cba",
         "textSizes": [
           {
             "label": "brand",
@@ -394,7 +396,7 @@
             "size": 22
           }
         ],
-        "sha256": "377b8004b8039caaa96c10dec6c58a290a4df02984e5388d58be274ce20a7f12",
+        "sha256": "2074b4c1142995c7ad3fbd7253b8c53763681bf15cd256bbda12c027277a66f9",
         "textSizes": [
           {
             "label": "brand",
@@ -540,7 +542,7 @@
             "size": 22
           }
         ],
-        "sha256": "44812dd59a64a5efa88b0e0d87dc8754ed243dc454ba4984739974e62379a921",
+        "sha256": "1a50e8ad69d6b98972fcb9ee0d7c079ad818abd811b1364372ce405750f469c9",
         "textSizes": [
           {
             "label": "brand",
@@ -688,7 +690,7 @@
             "size": 22
           }
         ],
-        "sha256": "35b184414014d50c11666bb95d8d6e36719cef7d44babbbf17ca1bbcdc334521",
+        "sha256": "5be6a23d90a9f7c2984ea7a9b7890365396fd5ea38d2b67be6b86f0054d33ddc",
         "textSizes": [
           {
             "label": "brand",
@@ -834,7 +836,7 @@
             "size": 22
           }
         ],
-        "sha256": "3b7fdb2ed285efd1821e65065e164905db6d93741aeaaa0c43f46aca549d99c3",
+        "sha256": "e02846ffc85ecee026409318fe43dd881ea3a3b70db493904db90c2f75d7ca4b",
         "textSizes": [
           {
             "label": "brand",
