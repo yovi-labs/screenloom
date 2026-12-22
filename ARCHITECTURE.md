@@ -18,10 +18,11 @@ skills/screenloom/
 │   ├── index.cjs            public API
 │   ├── config.cjs           load + validate config → Plan (pure, no output writes)
 │   ├── presets.cjs          store targets and feature-graphic size
-│   ├── design.cjs           templates/themes vocabulary, palette derivation
+│   ├── design.cjs           template/tone/theme vocabulary, card colors from the app palette
 │   ├── text.cjs             TextSetter: glyph-metric fitting, bounds, WCAG contrast
 │   ├── layers.cjs           backgrounds and device treatments (SVG)
-│   ├── compose.cjs          one card → SVG; LAYOUTS = one strategy per template
+│   ├── poster.cjs           hero, page and closeup cards → SVG
+│   ├── compose.cjs          framed cards → SVG; LAYOUTS = one strategy per template
 │   ├── feature-graphic.cjs  1024×500 Play banner composer
 │   ├── fonts.cjs            OpenType cmap/name reader → glyph coverage check
 │   ├── output.cjs           OutputTransaction: lock, stage, guard, commit
@@ -44,7 +45,7 @@ config.json ──loadPlan──▶ Plan ──checkGlyphs──▶ (E_GLYPH?)
                            ▼
       captureCache (decode/EXIF once, crop once)
                            ▼
-      composeSlide ── LAYOUTS[template] places copy via TextSetter
+      composePoster (hero, page, closeup) or composeSlide (LAYOUTS[template])
                            │   (fit, min size, bounds, contrast → report)
                            ▼
                      SVG string ──resvg──▶ PNG ──sharp flatten/RGB──▶ bytes
@@ -58,7 +59,7 @@ Design rules that keep this predictable:
 
 - **Validation is shared.** `validate` runs the exact render pipeline with a
   `NullSink`, minus rasterization, so a config that validates will render.
-- **Composition is pure.** `compose.cjs` and `feature-graphic.cjs` take buffers
+- **Composition is pure.** `poster.cjs`, `compose.cjs` and `feature-graphic.cjs` take buffers
   and return SVG plus a report; they never touch the filesystem.
 - **All geometry is authored at 1080×1920** and scaled by `sx`, `sy` and
   `ts = min(sx, sy)`. The `play-phone` target is pixel-identical to the v1
@@ -85,9 +86,10 @@ Without `targets` it keeps the v1 shape (`dimensions`, `languages`); with
 
 ## Extending
 
-- **New template:** add a strategy to `LAYOUTS` in `compose.cjs`, its defaults
+- **New framed template:** add a strategy to `LAYOUTS` in `compose.cjs`, its defaults
   to `TEMPLATE_DEFAULTS` and its name to `OPTIONS.template` in `design.cjs`, the
-  enum in the schema, and a case in `examples/variants-en.json`.
+  enum in the schema, and a case in `examples/variants-en.json`. Flat-color
+  templates go in `poster.cjs` and the `POSTERS` list instead.
 - **New store target:** add it to `TARGETS` in `presets.cjs` (with its
   `fastlane` mapping) and to the schema enum; cite the store page you checked.
 - **New export layout:** add a function beside `exportFastlane`; verify hashes

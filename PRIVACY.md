@@ -19,10 +19,10 @@ Processing by an AI agent (for example Claude Code or Codex) remains subject
 to that host's settings, terms and policies. Separately authorized store
 uploads send files to the destination store.
 
-The optional sample notebook saves its entered note in browser localStorage
-under `screenloom-demo-note`; if storage is unavailable the page reports that
-and keeps the note in memory only. Clear that key or site data to erase the
-note. The demo has no backend and transmits no note data.
+The optional sample reading journal saves the books, pages and lines you enter
+in browser localStorage under `screenloom-demo-journal`; if storage is
+unavailable they last only until the page closes. Clear that key or site data
+to erase them. The demo has no backend and transmits nothing.
 
 Questions: [GitHub Issues](https://github.com/yovi-labs/screenloom/issues).
 Issues are public: do not attach personal data, private screenshots or secrets.

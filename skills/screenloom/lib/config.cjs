@@ -4,7 +4,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const { assert, canonical, language, isObject, singleLine } = require("./util.cjs");
-const { validateDesign, validateColors } = require("./design.cjs");
+const { POSTERS, validateDesign, resolveDesign, validateColors } = require("./design.cjs");
 const { resolveTargets } = require("./presets.cjs");
 
 const LOCALE_ID = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
@@ -103,14 +103,20 @@ async function loadPlan(configPath, options = {}) {
   );
   assert(new Set(config.slides.map((slide) => slide?.id)).size === config.slides.length, "Slide IDs must be unique");
 
+  // Poster cards draw no footer, so only the framed templates need one.
+  const drawsFooter = config.slides.some((slide) => !POSTERS.includes(resolveDesign(config.design, slide?.design).template));
   for (const [id, locale] of localeEntries) {
     assert(LOCALE_ID.test(id), `Unsafe locale ID: ${id}`);
     assert(isObject(locale), `Locale ${id}: expected an object`);
     assert(["ltr", "rtl"].includes(locale.direction ?? "ltr"), `Invalid direction for ${id}`);
-    assert(singleLine(locale.footer), `${id}: supply a single-line localized footer`);
-    noPlaceholder(locale.footer, `${id} footer`);
-    if (locale.appLanguageNotice !== undefined)
+    if (drawsFooter || locale.footer !== undefined) {
+      assert(singleLine(locale.footer), `${id}: supply a single-line localized footer`);
+      noPlaceholder(locale.footer, `${id} footer`);
+    }
+    if (locale.appLanguageNotice !== undefined) {
       assert(singleLine(locale.appLanguageNotice), `${id}: appLanguageNotice must be a single text line`);
+      noPlaceholder(locale.appLanguageNotice, `${id} appLanguageNotice`);
+    }
     if (locale.fontFamily !== undefined)
       assert(typeof locale.fontFamily === "string" && locale.fontFamily.trim(), `${id}: fontFamily must be a nonempty string`);
   }
@@ -127,7 +133,7 @@ async function loadPlan(configPath, options = {}) {
       const copy = slide.locales[localeId];
       const label = `${slide.id}/${localeId}`;
       assert(isObject(copy), `Missing ${localeId} copy for ${slide.id}`);
-      assert(typeof copy.uiLocale === "string" && LOCALE_ID.test(copy.uiLocale), `${label}: uiLocale is required`);
+      assert(typeof copy.uiLocale === "string" && LOCALE_ID.test(copy.uiLocale), `${label}: uiLocale is required: the language visible in this capture, e.g. "en"`);
       assert(
         language(copy.uiLocale) === language(localeId) || locale.appLanguageNotice,
         `${label}: disclose the actual available app languages with appLanguageNotice`
@@ -200,7 +206,7 @@ function validateFeatureGraphic(config, localeEntries) {
   if (fg.design !== undefined) {
     assert(isObject(fg.design), "featureGraphic.design must be an object");
     for (const key of Object.keys(fg.design))
-      assert(["theme", "background", "align"].includes(key), `featureGraphic.design: unknown option "${key}" (use theme, background, align)`);
+      assert(["tone", "theme", "background", "align"].includes(key), `featureGraphic.design: unknown option "${key}" (use tone, theme, background, align)`);
     validateDesign(fg.design, "featureGraphic");
   }
   if (fg.colors !== undefined) validateColors(fg.colors, "featureGraphic.colors");

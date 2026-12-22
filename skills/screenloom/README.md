@@ -19,7 +19,7 @@ npm test
 | `schema/` | JSON Schema for configs |
 | `scripts/screenloom.cjs` | CLI (`render.cjs` and `palette.cjs` are v1-compatible entry points) |
 | `lib/` | The engine; `lib/index.cjs` is the programmatic API |
-| `examples/` | Real captures of the bundled sample notebook, configs and expected previews |
+| `examples/` | Real captures of the bundled sample reading journal, configs and expected previews |
 | `test/check.cjs` | End-to-end tests |
 
 Config paths resolve relative to the JSON file. `--out`, `--dest`, `--config`

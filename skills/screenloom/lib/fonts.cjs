@@ -1,4 +1,4 @@
-// Minimal OpenType reader (cmap + name) for glyph-coverage checks, so missing
+// Minimal OpenType reader (cmap + name + OS/2 weight) for font checks, so missing
 // glyphs ("tofu") are caught before rendering instead of in visual review.
 // Supports TTF/OTF and TTC collections; cmap subtable formats 4 and 12.
 const fs = require("node:fs/promises");
@@ -82,7 +82,7 @@ function readFamilies(buf, offset) {
   return families;
 }
 
-/** @returns {Promise<Array<{file:string, families:Set<string>, codepoints:Set<number>}>>} */
+/** @returns {Promise<Array<{file:string, families:Set<string>, codepoints:Set<number>, weight:number}>>} */
 async function readFont(file) {
   const buf = await fs.readFile(file);
   const tag = buf.toString("latin1", 0, 4);
@@ -94,7 +94,9 @@ async function readFont(file) {
     const t = tables(buf, base);
     const codepoints = new Set();
     if (t.cmap !== undefined) readCmap(buf, t.cmap, codepoints);
-    return { file, families: t.name !== undefined ? readFamilies(buf, t.name) : new Set(), codepoints };
+    // For a variable font this is its default weight, the only one resvg draws.
+    const weight = t["OS/2"] !== undefined ? buf.readUInt16BE(t["OS/2"] + 4) : 400;
+    return { file, families: t.name !== undefined ? readFamilies(buf, t.name) : new Set(), codepoints, weight };
   });
 }
 
@@ -124,6 +126,7 @@ async function checkGlyphs(plan) {
   }
   const errors = [];
   const warnings = [];
+  const noBold = new Set();
   const pickFamily = {};
   const hex = (c) => `U+${c.toString(16).toUpperCase().padStart(4, "0")}`;
   const facesOf = (family) => faces.filter((face) => [...face.families].some((name) => name.toLowerCase() === family.toLowerCase()));
@@ -132,7 +135,7 @@ async function checkGlyphs(plan) {
   const baseFaces = baseFamily ? facesOf(baseFamily) : [];
   for (const [localeId, locale] of localeEntries) {
     const family = locale.fontFamily ?? config.fonts?.family ?? "sans-serif";
-    const strings = [config.brand.name, locale.footer, "0123456789 /", locale.appLanguageNotice ?? ""];
+    const strings = [config.brand.name, locale.footer ?? "", "0123456789 /", locale.appLanguageNotice ?? ""];
     for (const slide of config.slides) {
       const copy = slide.locales[localeId];
       strings.push(...copy.title, ...(copy.subtitle ?? []), copy.kicker ?? "");
@@ -146,6 +149,7 @@ async function checkGlyphs(plan) {
       );
       continue;
     }
+    if (!own.some((face) => face.weight >= 600)) noBold.add(family);
     const missing = new Map();
     for (const text of strings)
       for (const ch of text) {
@@ -163,10 +167,15 @@ async function checkGlyphs(plan) {
       else (system ? warnings : errors).push(`${what} and every other supplied font${system ? "; a system font may cover it" : ""}.`);
     }
   }
+  for (const family of noBold)
+    warnings.push(
+      `"${family}" has no bold file in fonts.files, so headlines render at regular weight. Add a static Bold file (a variable font only renders at its default weight).`
+    );
   const fonts = faces.map((face) => ({
     file: path.basename(face.file),
     families: [...face.families],
     glyphs: face.codepoints.size,
+    weight: face.weight,
   }));
   return { errors, warnings, fonts, pickFamily };
 }

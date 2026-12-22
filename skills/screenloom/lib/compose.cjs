@@ -91,7 +91,7 @@ function composeSlide(p) {
   const sy = height / 1920;
   const ts = Math.min(sx, sy);
   const rtl = locale.direction === "rtl";
-  const setter = new TextSetter({ ...p.text, typeScale: ts, width, height, background: colors.background });
+  const setter = new TextSetter({ ...p.text, typeScale: ts, width, height });
   const place = (text, opts) => setter.place(text, opts);
 
   const hasNotice = language(copy.uiLocale) !== language(localeId);
@@ -204,7 +204,7 @@ function composeSlide(p) {
   let noticeSvg = "";
   if (hasNotice) {
     const notice = place(locale.appLanguageNotice, {
-      label: "notice", color: colors.accent, contrastBg: colors.accentSoft, desired: 22, min: 17,
+      label: "notice", color: colors.accent, contrastBg: design.notice === "pill" ? colors.accentSoft : undefined, desired: 22, min: 17,
       maxWidth: 880 * sx, weight: 700, x: width / 2,
       y: design.notice === "line" ? pillBottom - 10 * ts : pillTop + pillH / 2 + 8 * ts,
       anchor: "middle",
@@ -221,6 +221,9 @@ function composeSlide(p) {
   }
 
   const background = backgroundLayers(design, colors, width, height, sx, sy);
+  setter.checkContrast(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><defs>${background.defs}</defs>${background.body}</svg>`
+  );
   const device = deviceLayers(design, colors, { screenX, screenY, screenW, screenH }, p.capture, sx, sy, ts);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
         <defs>${background.defs}${device.defs}${shadowFilter(colors, design.theme, sx, sy)}</defs>

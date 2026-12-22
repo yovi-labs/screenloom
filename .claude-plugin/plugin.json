@@ -1,7 +1,7 @@
 {
   "name": "screenloom",
   "displayName": "Screenloom",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Store screenshots, Play feature graphics and fastlane exports from real app captures, in the app's own palette, localized and contrast-checked.",
   "author": { "name": "Yovi Labs", "url": "https://github.com/yovi-labs" },
   "homepage": "https://github.com/yovi-labs/screenloom",

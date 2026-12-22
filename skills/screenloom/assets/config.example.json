@@ -4,13 +4,13 @@
     "name": "Your App",
     "logo": "brand/icon.svg",
     "colors": {
-      "background": "#173A5E",
-      "ink": "#F7F5EF",
-      "muted": "#D9E2EC",
-      "accent": "#D2AA66"
+      "background": "#F7F5EF",
+      "ink": "#173A5E",
+      "muted": "#4C6279",
+      "accent": "#B4532A"
     },
     "paletteSource": [
-      "Replace with real files, tokens and captures: e.g. src/theme/tokens.css (#173A5E background, #F7F5EF ink, #D9E2EC muted, #D2AA66 accent)",
+      "Replace with real files, tokens and captures: e.g. src/theme/tokens.css (#F7F5EF background, #173A5E ink, #4C6279 muted, #B4532A accent)",
       "captures/home.png (real app capture)"
     ]
   },
@@ -22,36 +22,29 @@
     "files": [
       "fonts/YourBrand-Regular.ttf",
       "fonts/YourBrand-Bold.ttf",
-      "fonts/YourArabic-Regular.ttf"
+      "fonts/YourArabic-Regular.ttf",
+      "fonts/YourArabic-Bold.ttf"
     ],
     "family": "Your Brand",
     "loadSystemFonts": false
   },
   "design": {
-    "template": "classic",
-    "theme": "dark",
-    "background": "rings",
-    "device": "frame",
-    "align": "start",
-    "notice": "pill"
+    "tone": "tint"
   },
   "sourceVersion": "The version actually captured",
   "captureNotes": "Describe the real demo actions used to obtain these states.",
   "locales": {
     "en": {
       "direction": "ltr",
-      "fontFamily": "Your Brand",
-      "footer": "Actual app interface"
+      "fontFamily": "Your Brand"
     },
     "ar": {
       "direction": "rtl",
-      "fontFamily": "Your Arabic",
-      "footer": "من واجهة التطبيق"
+      "fontFamily": "Your Arabic"
     },
     "fr": {
       "direction": "ltr",
       "fontFamily": "Your Brand",
-      "footer": "Interface réelle en anglais",
       "appLanguageNotice": "Application en arabe et en anglais"
     }
   },
@@ -62,7 +55,6 @@
         "en": {
           "capture": "captures/home-en.png",
           "uiLocale": "en",
-          "kicker": "START HERE",
           "title": [
             "Find your focus.",
             "Make it yours."
@@ -74,7 +66,6 @@
         "ar": {
           "capture": "captures/home-ar.png",
           "uiLocale": "ar",
-          "kicker": "ابدأ من هنا",
           "title": [
             "ركّز على هدفك",
             "وتقدّم بخطوة"
@@ -86,7 +77,6 @@
         "fr": {
           "capture": "captures/home-en.png",
           "uiLocale": "en",
-          "kicker": "COMMENCEZ ICI",
           "title": [
             "Trouvez votre cap.",
             "Avancez à votre rythme."
@@ -96,27 +86,21 @@
             "Application en arabe et en anglais."
           ]
         }
+      },
+      "design": {
+        "template": "hero"
       }
     },
     {
       "id": "result",
       "design": {
-        "template": "minimal",
-        "theme": "light",
-        "background": "plain",
-        "device": "bare"
-      },
-      "colors": {
-        "background": "#F7F5EF",
-        "ink": "#173A5E",
-        "muted": "#52687D",
-        "accent": "#84602E"
+        "template": "closeup",
+        "tone": "deep"
       },
       "locales": {
         "en": {
           "capture": "captures/result-en.png",
           "uiLocale": "en",
-          "kicker": "SEE THE RESULT",
           "title": [
             "Make it happen.",
             "See the difference."
@@ -128,7 +112,6 @@
         "ar": {
           "capture": "captures/result-ar.png",
           "uiLocale": "ar",
-          "kicker": "شاهد النتيجة",
           "title": [
             "حوّل فكرتك",
             "إلى نتيجة"
@@ -140,7 +123,6 @@
         "fr": {
           "capture": "captures/result-en.png",
           "uiLocale": "en",
-          "kicker": "VOYEZ LE RÉSULTAT",
           "title": [
             "Passez à l’action.",
             "Voyez le résultat."

@@ -37,9 +37,30 @@ function saturation(hex) {
   const min = Math.min(r, g, b);
   return max === 0 ? 0 : (max - min) / max;
 }
-/** WCAG "large text": >= 24px, or bold >= 18.66px. */
+/** Hue in degrees, saturation and lightness 0-1. */
+function hslToRgb(h, s, l) {
+  const a = s * Math.min(l, 1 - l);
+  return [0, 8, 4].map((n) => {
+    const k = (((n + h / 30) % 12) + 12) % 12;
+    return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+  });
+}
+/** CSS oklch(): lightness 0-1, chroma, hue in degrees. Out-of-gamut channels are clamped. */
+function oklchToRgb(L, C, h) {
+  const a = C * Math.cos((h * Math.PI) / 180);
+  const b = C * Math.sin((h * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((v) => 255 * clamp(v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055, 0, 1));
+}
+/** WCAG "large text": >= 24px, or bold >= 18.66px, in design px so every target gets the same rule. */
 function requiredContrast(sizePx, weight) {
   return sizePx >= 24 || (sizePx >= 18.66 && weight >= 700) ? 3 : 4.5;
 }
 
-module.exports = { HEX, clamp, hexToRgb, rgbToHex, mix, luminance, contrast, saturation, requiredContrast };
+module.exports = { HEX, clamp, hexToRgb, rgbToHex, mix, luminance, contrast, saturation, hslToRgb, oklchToRgb, requiredContrast };

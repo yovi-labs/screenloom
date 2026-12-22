@@ -4,7 +4,7 @@ Original Screenloom code, documentation, demo and SVG artwork: MIT, see LICENSE.
 
 ## Bundled fonts
 
-Unmodified Noto Sans and Noto Naskh Arabic downloaded from google/fonts (ofl/notosans and ofl/notonaskharabic) on 4 November 2026. Both use SIL Open Font License 1.1. Full copyright and license notices are beside the font files in examples/fonts/. These fonts may be bundled and rendered into images under those terms. The font licenses are not replaced by MIT.
+`NotoSans.ttf` and `NotoNaskhArabic.ttf` are unmodified variable fonts downloaded from google/fonts (ofl/notosans and ofl/notonaskharabic) on 4 November 2026. `NotoSans-Bold.ttf` and `NotoNaskhArabic-Bold.ttf` are static weight-700 instances of those two files, made with fontTools 4.60.1 (`varLib.instancer`) because the renderer cannot select a variable font's weight. All four use SIL Open Font License 1.1. Full copyright and license notices are beside the font files in examples/fonts/. These fonts may be bundled and rendered into images under those terms. The font licenses are not replaced by MIT.
 
 ## Runtime dependencies
 

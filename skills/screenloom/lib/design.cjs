@@ -1,16 +1,19 @@
 // Design vocabulary (templates, themes, treatments) and palette derivation.
 // Every derived chrome color is computed from the app's own four roles.
 const { assert, isObject } = require("./util.cjs");
-const { HEX, mix } = require("./color.cjs");
+const { HEX, contrast, hexToRgb, luminance, mix, rgbToHex } = require("./color.cjs");
 
 const OPTIONS = {
-  template: ["classic", "spotlight", "split", "minimal"],
+  template: ["hero", "page", "closeup", "classic", "spotlight", "split", "minimal"],
+  tone: ["tint", "deep", "base"],
   theme: ["dark", "light"],
   background: ["rings", "grid", "glow", "plain"],
   device: ["frame", "bare", "outline"],
   align: ["start", "center"],
   notice: ["pill", "line"],
 };
+/** Flat-field templates (poster.cjs). They use only `tone` and `align`. */
+const POSTERS = ["hero", "page", "closeup"];
 const TEMPLATE_DEFAULTS = {
   classic: { theme: "dark", background: "rings", device: "frame" },
   spotlight: { theme: "dark", background: "glow", device: "frame" },
@@ -37,6 +40,7 @@ function validateDesign(design, label) {
 function resolveDesign(rootDesign, slideDesign) {
   const merged = { ...(rootDesign ?? {}), ...(slideDesign ?? {}) };
   const template = merged.template ?? "classic";
+  if (POSTERS.includes(template)) return { template, tone: merged.tone ?? "tint", align: merged.align ?? "start" };
   const defaults = TEMPLATE_DEFAULTS[template];
   return {
     template,
@@ -84,4 +88,38 @@ function resolveColors(raw, theme) {
   return colors;
 }
 
-module.exports = { OPTIONS, TEMPLATE_DEFAULTS, ROLES, DERIVED, validateDesign, resolveDesign, validateColors, resolveColors };
+/**
+ * Paint a flat field from the app's own colors:
+ *   base  the app background as it is
+ *   tint  the app background with a wash of its accent
+ *   deep  the app's exact accent, with whichever text color reads on it
+ */
+function toneColors(raw, tone) {
+  const { background, ink, accent } = raw;
+  const colors = resolveColors(raw, luminance(background) < luminance(ink) ? "dark" : "light");
+  const [light, dark] = luminance(background) > luminance(ink) ? [background, ink] : [ink, background];
+  if (tone !== "deep") {
+    const field = tone === "tint" ? tint(background, accent) : background;
+    return { ...colors, background: field, muted: towards(colors.muted, ink, field) };
+  }
+  const text = [mix(light, accent, 0.12), light, dark].find((c) => contrast(c, accent) >= 4.5);
+  // A mid-tone accent can fail both ways; darken it only until the light text reads.
+  const field = text ? accent : towards(accent, "#000000", light);
+  const on = text ?? light;
+  return { ...colors, background: field, ink: on, muted: towards(mix(on, field, 0.12), on, field), accent: on };
+}
+/** A wash of the accent. Mixing with a dark accent goes grey, so bring back some of its color. */
+function tint(background, accent) {
+  const rgb = hexToRgb(mix(background, accent, 0.22));
+  const spread = Math.max(...rgb) - Math.min(...rgb);
+  const boost = spread >= 24 ? 1 : Math.min(2, 24 / Math.max(spread, 1));
+  const mean = (rgb[0] + rgb[1] + rgb[2]) / 3;
+  return rgbToHex(rgb.map((c) => mean + (c - mean) * boost));
+}
+/** Move `color` toward `end` just far enough to reach 4.5:1 on `against`. */
+function towards(color, end, against) {
+  for (let t = 0; t < 1; t += 0.05) if (contrast(mix(color, end, t), against) >= 4.5) return mix(color, end, t);
+  return end;
+}
+
+module.exports = { POSTERS, toneColors, OPTIONS, TEMPLATE_DEFAULTS, ROLES, DERIVED, validateDesign, resolveDesign, validateColors, resolveColors };

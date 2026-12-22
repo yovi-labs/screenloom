@@ -1,874 +1,1113 @@
 {
   "schemaVersion": 2,
-  "generator": "screenloom@2.0.0",
-  "generatedAt": "2026-12-17T20:09:25.850Z",
+  "generator": "screenloom@2.1.0",
+  "generatedAt": "2026-12-22T11:47:25.620Z",
   "dimensions": [
     1080,
     1920
   ],
-  "sourceVersion": "Included sample notebook 1.0.0",
-  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
+  "sourceVersion": "Included sample reading journal 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 x 844, 3x. Tapped Log 10 pages (212 to 222), then opened Shelf, Month and Lines. Keeping a line, finishing a book, starting another and reloading were also checked. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
   "paletteSource": [
-    "examples/demo.html CSS: #F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text",
-    "assets/icon-dark.svg: #62F5C4 on #11243B (dark cards); assets/icon-light.svg: #11243B + #087D66 (light cards)",
-    "real browser captures examples/captures/write.png and saved.png (390 × 760); muted #BBD1D4 derived from ink for dark cards"
+    "examples/demo.html CSS: --surface #FBFCFA, --ink #1D2A23, --muted #5C6A61, --accent #2F5D46",
+    "examples/captures/*.png (real browser captures, 1170 x 2532)"
   ],
   "captureOrientationNormalized": true,
   "languages": {
     "en": [
       {
-        "file": "en/en-01-write.png",
-        "slide": "write",
+        "file": "en/en-01-reading.png",
+        "slide": "reading",
         "design": {
-          "template": "classic",
-          "theme": "dark",
-          "background": "rings",
-          "device": "frame",
-          "align": "start",
-          "notice": "pill"
+          "template": "hero",
+          "tone": "tint",
+          "align": "start"
         },
         "direction": "ltr",
         "uiLocale": "en",
         "title": [
-          "Catch the thought.",
-          "Keep it close."
+          "Know where",
+          "you left off"
         ],
         "subtitle": [
-          "Write a note in a simple, quiet space."
+          "Log ten pages with one tap"
         ],
-        "source": "captures/write.png",
+        "source": "captures/reading.png",
         "sourceDimensions": [
-          390,
-          760
+          1170,
+          2532
         ],
-        "sourceSha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d",
+        "sourceSha256": "e121469fe909e6769c99f5fe1156e220ddaee05d1a173e0e8ce3771714fb98a5",
         "crop": {
           "left": 0,
           "top": 0,
-          "width": 390,
-          "height": 760
+          "width": 1170,
+          "height": 2532
         },
         "screenBox": {
-          "left": 220.82,
-          "top": 590,
-          "width": 638.37,
-          "height": 1244
+          "left": 72,
+          "top": 546.88,
+          "width": 936,
+          "height": 2025.6
         },
         "palette": {
-          "background": "#11243B",
-          "ink": "#F6F8F2",
-          "muted": "#BBD1D4",
-          "accent": "#62F5C4"
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
         },
         "contrast": [
           {
-            "label": "brand",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
-            "required": 3,
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 3,
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
-            "required": 3,
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 132
           },
           {
             "label": "title-2",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 132
           },
           {
             "label": "subtitle-1",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 4.5,
-            "size": 20
+            "size": 42
           }
         ],
-        "sha256": "5f64c8d03ab088f87f788c5bc9ac4bd5e89962602b86675728f268c72cd0b438",
+        "sha256": "58fff930eaab59096e1530d1897dbfb3e48fe5d83c36c35a54b90914f4750d78",
         "textSizes": [
           {
-            "label": "brand",
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "size": 94
+            "size": 132
           },
           {
             "label": "title-2",
-            "size": 94
+            "size": 132
           },
           {
             "label": "subtitle-1",
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "size": 20
+            "size": 42
           }
         ]
       },
       {
-        "file": "en/en-02-saved.png",
-        "slide": "saved",
+        "file": "en/en-02-shelf.png",
+        "slide": "shelf",
         "design": {
-          "template": "classic",
-          "theme": "dark",
-          "background": "rings",
-          "device": "frame",
-          "align": "start",
-          "notice": "pill"
+          "template": "page",
+          "tone": "tint",
+          "align": "start"
         },
         "direction": "ltr",
         "uiLocale": "en",
         "title": [
-          "One click.",
-          "A note to keep."
+          "Every book",
+          "you finished"
         ],
         "subtitle": [
-          "Save locally and return to your words."
+          "A shelf that fills up as you read"
         ],
-        "source": "captures/saved.png",
+        "source": "captures/shelf.png",
         "sourceDimensions": [
-          390,
-          760
+          1170,
+          2532
         ],
-        "sourceSha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7",
+        "sourceSha256": "4c491179bae0ad383e7150a51bfff87cb3ddb610b2daeafe213053cd5739f31c",
         "crop": {
           "left": 0,
-          "top": 0,
-          "width": 390,
-          "height": 760
+          "top": 378,
+          "width": 1170,
+          "height": 1773
         },
         "screenBox": {
-          "left": 220.82,
-          "top": 590,
-          "width": 638.37,
-          "height": 1244
+          "left": 0,
+          "top": -234.06,
+          "width": 1080,
+          "height": 1636.62
         },
         "palette": {
-          "background": "#11243B",
-          "ink": "#F6F8F2",
-          "muted": "#BBD1D4",
-          "accent": "#62F5C4"
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
         },
         "contrast": [
           {
-            "label": "brand",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
-            "required": 3,
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 3,
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
-            "required": 3,
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 116
           },
           {
             "label": "title-2",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 116
           },
           {
             "label": "subtitle-1",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 4.5,
-            "size": 20
+            "size": 42
           }
         ],
-        "sha256": "7df7071d94d6f78eee5fc561f3c91f89f39dd83fef7e8c561d7e6347089b4cba",
+        "sha256": "a75020be4894e1b1b6cead0860f6e626c1cbf2512191a173f9a91b0e570a0e50",
         "textSizes": [
           {
-            "label": "brand",
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "size": 94
+            "size": 116
           },
           {
             "label": "title-2",
-            "size": 94
+            "size": 116
           },
           {
             "label": "subtitle-1",
-            "size": 33
+            "size": 42
+          }
+        ]
+      },
+      {
+        "file": "en/en-03-month.png",
+        "slide": "month",
+        "design": {
+          "template": "closeup",
+          "tone": "deep",
+          "align": "start"
+        },
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "See your",
+          "reading month"
+        ],
+        "subtitle": [
+          "Darker days mean more pages"
+        ],
+        "source": "captures/month.png",
+        "sourceDimensions": [
+          1170,
+          2532
+        ],
+        "sourceSha256": "2920afc762d6d91e287504de6553c25bc64267925c62c7f9b1c0ff7f8c542372",
+        "crop": {
+          "left": 0,
+          "top": 120,
+          "width": 1170,
+          "height": 1440
+        },
+        "screenBox": {
+          "left": 48,
+          "top": 547.26,
+          "width": 984,
+          "height": 1211.08
+        },
+        "palette": {
+          "background": "#2F5D46",
+          "ink": "#e3e9e4",
+          "muted": "#cdd8d1",
+          "accent": "#e3e9e4"
+        },
+        "contrast": [
+          {
+            "label": "title-1",
+            "fg": "#e3e9e4",
+            "bg": "#2f5d46",
+            "ratio": 6.14,
+            "required": 3,
+            "size": 116
           },
           {
-            "label": "footer",
-            "size": 20
+            "label": "title-2",
+            "fg": "#e3e9e4",
+            "bg": "#2f5d46",
+            "ratio": 6.14,
+            "required": 3,
+            "size": 116
+          },
+          {
+            "label": "subtitle-1",
+            "fg": "#cdd8d1",
+            "bg": "#2f5d46",
+            "ratio": 5.17,
+            "required": 3,
+            "size": 42
+          }
+        ],
+        "sha256": "5e502b5899eac4473cde097e5217a465e953f1e65bb23f98ebc725b9202ce5aa",
+        "textSizes": [
+          {
+            "label": "title-1",
+            "size": 116
+          },
+          {
+            "label": "title-2",
+            "size": 116
+          },
+          {
+            "label": "subtitle-1",
+            "size": 42
+          }
+        ]
+      },
+      {
+        "file": "en/en-04-lines.png",
+        "slide": "lines",
+        "design": {
+          "template": "hero",
+          "tone": "tint",
+          "align": "start"
+        },
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "Keep the lines",
+          "you love"
+        ],
+        "subtitle": [
+          "Saved with the book and page"
+        ],
+        "source": "captures/lines.png",
+        "sourceDimensions": [
+          1170,
+          2532
+        ],
+        "sourceSha256": "c10d5eb2dfab6f2f6f138d1b85314714e1292328236e22809ff07daeb9e343aa",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 1170,
+          "height": 2532
+        },
+        "screenBox": {
+          "left": 72,
+          "top": 546.88,
+          "width": 936,
+          "height": 2025.6
+        },
+        "palette": {
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
+        },
+        "contrast": [
+          {
+            "label": "title-1",
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
+            "required": 3,
+            "size": 132
+          },
+          {
+            "label": "title-2",
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
+            "required": 3,
+            "size": 132
+          },
+          {
+            "label": "subtitle-1",
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
+            "required": 3,
+            "size": 42
+          }
+        ],
+        "sha256": "fa784b37338a7469dfcc8a19ef5ab13959e16c839ee5179b71a76d6cb369a8e1",
+        "textSizes": [
+          {
+            "label": "title-1",
+            "size": 132
+          },
+          {
+            "label": "title-2",
+            "size": 132
+          },
+          {
+            "label": "subtitle-1",
+            "size": 42
           }
         ]
       }
     ],
     "fr": [
       {
-        "file": "fr/fr-01-write.png",
-        "slide": "write",
+        "file": "fr/fr-01-reading.png",
+        "slide": "reading",
         "design": {
-          "template": "classic",
-          "theme": "dark",
-          "background": "rings",
-          "device": "frame",
-          "align": "start",
-          "notice": "pill"
+          "template": "hero",
+          "tone": "tint",
+          "align": "start"
         },
         "direction": "ltr",
         "uiLocale": "en",
         "title": [
-          "Saisissez une idée.",
-          "Gardez le fil."
+          "Reprenez là où",
+          "vous en étiez"
         ],
         "subtitle": [
-          "Rédigez une note dans un espace épuré."
+          "Dix pages de plus en un geste"
         ],
-        "source": "captures/write.png",
+        "source": "captures/reading.png",
         "sourceDimensions": [
-          390,
-          760
+          1170,
+          2532
         ],
-        "sourceSha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d",
+        "sourceSha256": "e121469fe909e6769c99f5fe1156e220ddaee05d1a173e0e8ce3771714fb98a5",
         "crop": {
           "left": 0,
           "top": 0,
-          "width": 390,
-          "height": 760
+          "width": 1170,
+          "height": 2532
         },
         "screenBox": {
-          "left": 238.26,
-          "top": 590,
-          "width": 603.47,
-          "height": 1176
+          "left": 72,
+          "top": 606.88,
+          "width": 936,
+          "height": 2025.6
         },
         "palette": {
-          "background": "#11243B",
-          "ink": "#F6F8F2",
-          "muted": "#BBD1D4",
-          "accent": "#62F5C4"
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
         },
         "contrast": [
           {
-            "label": "brand",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
-            "required": 3,
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 3,
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
-            "required": 3,
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 132
           },
           {
             "label": "title-2",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 132
           },
           {
             "label": "subtitle-1",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 4.5,
-            "size": 20
+            "size": 42
           },
           {
             "label": "notice",
-            "fg": "#62F5C4",
-            "bg": "#0c1929",
-            "ratio": 12.96,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 22
+            "size": 32
           }
         ],
-        "sha256": "2074b4c1142995c7ad3fbd7253b8c53763681bf15cd256bbda12c027277a66f9",
+        "sha256": "76fdcaf11df48d55aa5ca500d0f42ce8f11eb3016a37abb0089c2b06b5df3062",
         "textSizes": [
           {
-            "label": "brand",
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "size": 94
+            "size": 132
           },
           {
             "label": "title-2",
-            "size": 94
+            "size": 132
           },
           {
             "label": "subtitle-1",
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "size": 20
+            "size": 42
           },
           {
             "label": "notice",
-            "size": 22
+            "size": 32
           }
         ]
       },
       {
-        "file": "fr/fr-02-saved.png",
-        "slide": "saved",
+        "file": "fr/fr-02-shelf.png",
+        "slide": "shelf",
         "design": {
-          "template": "classic",
-          "theme": "dark",
-          "background": "rings",
-          "device": "frame",
-          "align": "start",
-          "notice": "pill"
+          "template": "page",
+          "tone": "tint",
+          "align": "start"
         },
         "direction": "ltr",
         "uiLocale": "en",
         "title": [
-          "Un clic.",
-          "Une idée conservée."
+          "Tous vos",
+          "livres terminés"
         ],
         "subtitle": [
-          "Enregistrez et retrouvez votre note."
+          "Une étagère qui se remplit avec vous"
         ],
-        "source": "captures/saved.png",
+        "source": "captures/shelf.png",
         "sourceDimensions": [
-          390,
-          760
+          1170,
+          2532
         ],
-        "sourceSha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7",
+        "sourceSha256": "4c491179bae0ad383e7150a51bfff87cb3ddb610b2daeafe213053cd5739f31c",
         "crop": {
           "left": 0,
-          "top": 0,
-          "width": 390,
-          "height": 760
+          "top": 378,
+          "width": 1170,
+          "height": 1773
         },
         "screenBox": {
-          "left": 238.26,
-          "top": 590,
-          "width": 603.47,
-          "height": 1176
+          "left": 0,
+          "top": -294.06,
+          "width": 1080,
+          "height": 1636.62
         },
         "palette": {
-          "background": "#11243B",
-          "ink": "#F6F8F2",
-          "muted": "#BBD1D4",
-          "accent": "#62F5C4"
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
         },
         "contrast": [
           {
-            "label": "brand",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
-            "required": 3,
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 3,
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
-            "required": 3,
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 116
           },
           {
             "label": "title-2",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 94
+            "size": 116
           },
           {
             "label": "subtitle-1",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 4.5,
-            "size": 20
+            "size": 42
           },
           {
             "label": "notice",
-            "fg": "#62F5C4",
-            "bg": "#0c1929",
-            "ratio": 12.96,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 22
+            "size": 32
           }
         ],
-        "sha256": "1a50e8ad69d6b98972fcb9ee0d7c079ad818abd811b1364372ce405750f469c9",
+        "sha256": "958912b0fd29eb238b80ab06d2e1a0682223c2bf6854e3add20da9cbf387c851",
         "textSizes": [
           {
-            "label": "brand",
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "size": 26
-          },
-          {
             "label": "title-1",
-            "size": 94
+            "size": 116
           },
           {
             "label": "title-2",
-            "size": 94
+            "size": 116
           },
           {
             "label": "subtitle-1",
-            "size": 33
-          },
-          {
-            "label": "footer",
-            "size": 20
+            "size": 42
           },
           {
             "label": "notice",
-            "size": 22
+            "size": 32
+          }
+        ]
+      },
+      {
+        "file": "fr/fr-03-month.png",
+        "slide": "month",
+        "design": {
+          "template": "closeup",
+          "tone": "deep",
+          "align": "start"
+        },
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "Votre mois",
+          "de lecture"
+        ],
+        "subtitle": [
+          "Plus le jour est foncé, plus vous avez lu"
+        ],
+        "source": "captures/month.png",
+        "sourceDimensions": [
+          1170,
+          2532
+        ],
+        "sourceSha256": "2920afc762d6d91e287504de6553c25bc64267925c62c7f9b1c0ff7f8c542372",
+        "crop": {
+          "left": 0,
+          "top": 120,
+          "width": 1170,
+          "height": 1440
+        },
+        "screenBox": {
+          "left": 48,
+          "top": 586.26,
+          "width": 984,
+          "height": 1211.08
+        },
+        "palette": {
+          "background": "#2F5D46",
+          "ink": "#e3e9e4",
+          "muted": "#cdd8d1",
+          "accent": "#e3e9e4"
+        },
+        "contrast": [
+          {
+            "label": "title-1",
+            "fg": "#e3e9e4",
+            "bg": "#2f5d46",
+            "ratio": 6.14,
+            "required": 3,
+            "size": 116
+          },
+          {
+            "label": "title-2",
+            "fg": "#e3e9e4",
+            "bg": "#2f5d46",
+            "ratio": 6.14,
+            "required": 3,
+            "size": 116
+          },
+          {
+            "label": "subtitle-1",
+            "fg": "#cdd8d1",
+            "bg": "#2f5d46",
+            "ratio": 5.17,
+            "required": 3,
+            "size": 42
+          },
+          {
+            "label": "notice",
+            "fg": "#cdd8d1",
+            "bg": "#2f5d46",
+            "ratio": 5.17,
+            "required": 3,
+            "size": 32
+          }
+        ],
+        "sha256": "f588b94de7a86f653af6537d71da06f914893076693a6226fae78a9b4ea756d2",
+        "textSizes": [
+          {
+            "label": "title-1",
+            "size": 116
+          },
+          {
+            "label": "title-2",
+            "size": 116
+          },
+          {
+            "label": "subtitle-1",
+            "size": 42
+          },
+          {
+            "label": "notice",
+            "size": 32
+          }
+        ]
+      },
+      {
+        "file": "fr/fr-04-lines.png",
+        "slide": "lines",
+        "design": {
+          "template": "hero",
+          "tone": "tint",
+          "align": "start"
+        },
+        "direction": "ltr",
+        "uiLocale": "en",
+        "title": [
+          "Gardez les phrases",
+          "que vous aimez"
+        ],
+        "subtitle": [
+          "Avec le livre et la page"
+        ],
+        "source": "captures/lines.png",
+        "sourceDimensions": [
+          1170,
+          2532
+        ],
+        "sourceSha256": "c10d5eb2dfab6f2f6f138d1b85314714e1292328236e22809ff07daeb9e343aa",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 1170,
+          "height": 2532
+        },
+        "screenBox": {
+          "left": 72,
+          "top": 554.54,
+          "width": 936,
+          "height": 2025.6
+        },
+        "palette": {
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
+        },
+        "contrast": [
+          {
+            "label": "title-1",
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
+            "required": 3,
+            "size": 103.6
+          },
+          {
+            "label": "title-2",
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
+            "required": 3,
+            "size": 103.6
+          },
+          {
+            "label": "subtitle-1",
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
+            "required": 3,
+            "size": 42
+          },
+          {
+            "label": "notice",
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
+            "required": 3,
+            "size": 32
+          }
+        ],
+        "sha256": "106c046975b2ea8458e2b1fa059a38bab3ba5be371673509df99b3b88f4ce3ea",
+        "textSizes": [
+          {
+            "label": "title-1",
+            "size": 103.55
+          },
+          {
+            "label": "title-2",
+            "size": 103.55
+          },
+          {
+            "label": "subtitle-1",
+            "size": 42
+          },
+          {
+            "label": "notice",
+            "size": 32
           }
         ]
       }
     ],
     "ar": [
       {
-        "file": "ar/ar-01-write.png",
-        "slide": "write",
+        "file": "ar/ar-01-reading.png",
+        "slide": "reading",
         "design": {
-          "template": "classic",
-          "theme": "dark",
-          "background": "rings",
-          "device": "frame",
-          "align": "start",
-          "notice": "pill"
+          "template": "hero",
+          "tone": "tint",
+          "align": "start"
         },
         "direction": "rtl",
         "uiLocale": "en",
         "title": [
-          "دوّن فكرتك",
-          "واحتفظ بها"
+          "أكمل من حيث",
+          "توقفت"
         ],
         "subtitle": [
-          "اكتب ملاحظتك في مساحة بسيطة"
+          "سجّل عشر صفحات بلمسة واحدة"
         ],
-        "source": "captures/write.png",
+        "source": "captures/reading.png",
         "sourceDimensions": [
-          390,
-          760
+          1170,
+          2532
         ],
-        "sourceSha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d",
+        "sourceSha256": "e121469fe909e6769c99f5fe1156e220ddaee05d1a173e0e8ce3771714fb98a5",
         "crop": {
           "left": 0,
           "top": 0,
-          "width": 390,
-          "height": 760
+          "width": 1170,
+          "height": 2532
         },
         "screenBox": {
-          "left": 238.26,
-          "top": 590,
-          "width": 603.47,
-          "height": 1176
+          "left": 72,
+          "top": 761.9,
+          "width": 936,
+          "height": 2025.6
         },
         "palette": {
-          "background": "#11243B",
-          "ink": "#F6F8F2",
-          "muted": "#BBD1D4",
-          "accent": "#62F5C4"
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
         },
         "contrast": [
           {
-            "label": "brand",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
-            "required": 3,
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 3,
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
-            "required": 3,
-            "size": 30
-          },
-          {
             "label": "title-1",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 100
+            "size": 158.4
           },
           {
             "label": "title-2",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 100
+            "size": 158.4
           },
           {
             "label": "subtitle-1",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 34
-          },
-          {
-            "label": "footer",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 4.5,
-            "size": 20
+            "size": 48
           },
           {
             "label": "notice",
-            "fg": "#62F5C4",
-            "bg": "#0c1929",
-            "ratio": 12.96,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 22
+            "size": 37
           }
         ],
-        "sha256": "8d9d340f4cacd00c3c8db300c3bb054f7b9126873db66232f5cea59fb269d0d0",
+        "sha256": "ed31c87b4e43a24e9f7527fbdee106ece5f9d4da889e73b3fcd98c6ec0cdde53",
         "textSizes": [
           {
-            "label": "brand",
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "size": 30
-          },
-          {
             "label": "title-1",
-            "size": 100
+            "size": 158.4
           },
           {
             "label": "title-2",
-            "size": 100
+            "size": 158.4
           },
           {
             "label": "subtitle-1",
-            "size": 34
-          },
-          {
-            "label": "footer",
-            "size": 20
+            "size": 48
           },
           {
             "label": "notice",
-            "size": 22
+            "size": 37
           }
         ]
       },
       {
-        "file": "ar/ar-02-saved.png",
-        "slide": "saved",
+        "file": "ar/ar-02-shelf.png",
+        "slide": "shelf",
         "design": {
-          "template": "classic",
-          "theme": "dark",
-          "background": "rings",
-          "device": "frame",
-          "align": "start",
-          "notice": "pill"
+          "template": "page",
+          "tone": "tint",
+          "align": "start"
         },
         "direction": "rtl",
         "uiLocale": "en",
         "title": [
-          "بنقرة واحدة",
-          "تبقى فكرتك معك"
+          "كل كتاب",
+          "أنهيته"
         ],
         "subtitle": [
-          "احفظ محلياً وعُد إلى ملاحظتك"
+          "رفّ يمتلئ كلما قرأت"
         ],
-        "source": "captures/saved.png",
+        "source": "captures/shelf.png",
         "sourceDimensions": [
-          390,
-          760
+          1170,
+          2532
         ],
-        "sourceSha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7",
+        "sourceSha256": "4c491179bae0ad383e7150a51bfff87cb3ddb610b2daeafe213053cd5739f31c",
         "crop": {
           "left": 0,
-          "top": 0,
-          "width": 390,
-          "height": 760
+          "top": 378,
+          "width": 1170,
+          "height": 1773
         },
         "screenBox": {
-          "left": 238.26,
-          "top": 590,
-          "width": 603.47,
-          "height": 1176
+          "left": 0,
+          "top": -434.17,
+          "width": 1080,
+          "height": 1636.62
         },
         "palette": {
-          "background": "#11243B",
-          "ink": "#F6F8F2",
-          "muted": "#BBD1D4",
-          "accent": "#62F5C4"
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
         },
         "contrast": [
           {
-            "label": "brand",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
-            "required": 3,
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 3,
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
-            "required": 3,
-            "size": 30
-          },
-          {
             "label": "title-1",
-            "fg": "#F6F8F2",
-            "bg": "#11243B",
-            "ratio": 14.65,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 100
+            "size": 139.2
           },
           {
             "label": "title-2",
-            "fg": "#62F5C4",
-            "bg": "#11243B",
-            "ratio": 11.48,
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
             "required": 3,
-            "size": 100
+            "size": 139.2
           },
           {
             "label": "subtitle-1",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 34
-          },
-          {
-            "label": "footer",
-            "fg": "#BBD1D4",
-            "bg": "#11243B",
-            "ratio": 9.84,
-            "required": 4.5,
-            "size": 20
+            "size": 48
           },
           {
             "label": "notice",
-            "fg": "#62F5C4",
-            "bg": "#0c1929",
-            "ratio": 12.96,
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
             "required": 3,
-            "size": 22
+            "size": 37
           }
         ],
-        "sha256": "b4a00395b05a5750e4b792de0729b100ecf6827148609ac13df59da206f1f1b4",
+        "sha256": "14d75ecb5ed4dfe3142a5cca34af4ee0b31ca6a74e8ed9eebdd243badac8f81f",
         "textSizes": [
           {
-            "label": "brand",
-            "size": 39
-          },
-          {
-            "label": "sequence",
-            "size": 25
-          },
-          {
-            "label": "kicker",
-            "size": 30
-          },
-          {
             "label": "title-1",
-            "size": 100
+            "size": 139.2
           },
           {
             "label": "title-2",
-            "size": 100
+            "size": 139.2
           },
           {
             "label": "subtitle-1",
-            "size": 34
-          },
-          {
-            "label": "footer",
-            "size": 20
+            "size": 48
           },
           {
             "label": "notice",
-            "size": 22
+            "size": 37
+          }
+        ]
+      },
+      {
+        "file": "ar/ar-03-month.png",
+        "slide": "month",
+        "design": {
+          "template": "closeup",
+          "tone": "deep",
+          "align": "start"
+        },
+        "direction": "rtl",
+        "uiLocale": "en",
+        "title": [
+          "شهرك",
+          "في القراءة"
+        ],
+        "subtitle": [
+          "كلما كان اليوم أغمق زادت الصفحات"
+        ],
+        "source": "captures/month.png",
+        "sourceDimensions": [
+          1170,
+          2532
+        ],
+        "sourceSha256": "2920afc762d6d91e287504de6553c25bc64267925c62c7f9b1c0ff7f8c542372",
+        "crop": {
+          "left": 0,
+          "top": 120,
+          "width": 1170,
+          "height": 1440
+        },
+        "screenBox": {
+          "left": 80.76,
+          "top": 705.55,
+          "width": 918.49,
+          "height": 1130.45
+        },
+        "palette": {
+          "background": "#2F5D46",
+          "ink": "#e3e9e4",
+          "muted": "#cdd8d1",
+          "accent": "#e3e9e4"
+        },
+        "contrast": [
+          {
+            "label": "title-1",
+            "fg": "#e3e9e4",
+            "bg": "#2f5d46",
+            "ratio": 6.14,
+            "required": 3,
+            "size": 139.2
+          },
+          {
+            "label": "title-2",
+            "fg": "#e3e9e4",
+            "bg": "#2f5d46",
+            "ratio": 6.14,
+            "required": 3,
+            "size": 139.2
+          },
+          {
+            "label": "subtitle-1",
+            "fg": "#cdd8d1",
+            "bg": "#2f5d46",
+            "ratio": 5.17,
+            "required": 3,
+            "size": 48
+          },
+          {
+            "label": "notice",
+            "fg": "#cdd8d1",
+            "bg": "#2f5d46",
+            "ratio": 5.17,
+            "required": 3,
+            "size": 37
+          }
+        ],
+        "sha256": "acc3e57aa0ddbcb31d904d92e6594e3249e273e16c054775f9098f35c52b6073",
+        "textSizes": [
+          {
+            "label": "title-1",
+            "size": 139.2
+          },
+          {
+            "label": "title-2",
+            "size": 139.2
+          },
+          {
+            "label": "subtitle-1",
+            "size": 48
+          },
+          {
+            "label": "notice",
+            "size": 37
+          }
+        ]
+      },
+      {
+        "file": "ar/ar-04-lines.png",
+        "slide": "lines",
+        "design": {
+          "template": "hero",
+          "tone": "tint",
+          "align": "start"
+        },
+        "direction": "rtl",
+        "uiLocale": "en",
+        "title": [
+          "احتفظ بالعبارات",
+          "التي تحبها"
+        ],
+        "subtitle": [
+          "مع اسم الكتاب ورقم الصفحة"
+        ],
+        "source": "captures/lines.png",
+        "sourceDimensions": [
+          1170,
+          2532
+        ],
+        "sourceSha256": "c10d5eb2dfab6f2f6f138d1b85314714e1292328236e22809ff07daeb9e343aa",
+        "crop": {
+          "left": 0,
+          "top": 0,
+          "width": 1170,
+          "height": 2532
+        },
+        "screenBox": {
+          "left": 72,
+          "top": 750.5,
+          "width": 936,
+          "height": 2025.6
+        },
+        "palette": {
+          "background": "#c9dfd1",
+          "ink": "#1D2A23",
+          "muted": "#536058",
+          "accent": "#2F5D46"
+        },
+        "contrast": [
+          {
+            "label": "title-1",
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
+            "required": 3,
+            "size": 153.5
+          },
+          {
+            "label": "title-2",
+            "fg": "#1D2A23",
+            "bg": "#c9dfd1",
+            "ratio": 10.63,
+            "required": 3,
+            "size": 153.5
+          },
+          {
+            "label": "subtitle-1",
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
+            "required": 3,
+            "size": 48
+          },
+          {
+            "label": "notice",
+            "fg": "#536058",
+            "bg": "#c9dfd1",
+            "ratio": 4.7,
+            "required": 3,
+            "size": 37
+          }
+        ],
+        "sha256": "e6f0fd52aed314b93e2da19cfe5e6967d61b50e6a7f1595caa42832ba942a94b",
+        "textSizes": [
+          {
+            "label": "title-1",
+            "size": 153.47
+          },
+          {
+            "label": "title-2",
+            "size": 153.47
+          },
+          {
+            "label": "subtitle-1",
+            "size": 48
+          },
+          {
+            "label": "notice",
+            "size": 37
           }
         ]
       }
