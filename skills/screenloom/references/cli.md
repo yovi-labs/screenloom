@@ -49,7 +49,7 @@ Writes a starter config with:
 - the scanned palette
 - the bundled Noto fonts
 - `rtl` direction for RTL languages
-- `TODO` copy and provenance fields
+- `TODO` copy, `uiLocale` and provenance fields
 
 The renderer refuses `TODO`, `TBD`, `FIXME` and "lorem ipsum", so placeholders
 cannot ship. `init` refuses to replace an existing config unless you pass
@@ -65,7 +65,7 @@ Runs the full pipeline (plan, glyph check, layout and contrast for every card,
 target and locale, plus the feature graphic) without rasterizing or writing.
 It prints the files that would be written, `tightestContrastMargin` (lowest
 ratio ÷ required; 1.0 means at the threshold), the smallest fitted headline
-size and any glyph-fallback warnings. A config that validates will render.
+size and any warnings (glyph fallback, no bold font, more cards than a store accepts). A config that validates will render.
 
 ## render
 
@@ -90,6 +90,7 @@ The output folder is protected:
 
 - Nonempty output needs `--overwrite`. Files Screenloom does not own are never touched.
 - Earlier exports that are no longer in the set block the run unless you add `--prune`.
+  A capture the config uses is never pruned, even inside the output folder.
 - `.screenloom.lock` blocks a concurrent run. Delete it only after a crash.
 - A failed run leaves the previous complete set and its manifest untouched.
 - An output linked to any input (hardlink or symlink) is refused.
@@ -105,14 +106,17 @@ node scripts/screenloom.cjs export <render-dir> --to fastlane [--dest fastlane]
 
 | Source | Destination |
 | --- | --- |
-| Play targets (and the v1 canvas) | `metadata/android/<loc>/images/phoneScreenshots/NN_<loc>.png` (`tenInchScreenshots` for `play-tablet`) |
+| Play targets (and a 1080×1920 v1 canvas) | `metadata/android/<loc>/images/phoneScreenshots/NN_<loc>.png` (`tenInchScreenshots` for `play-tablet`) |
 | Feature graphic | `metadata/android/<loc>/images/featureGraphic.png` |
 | App Store targets | `screenshots/<loc>/NN_<target>_<slide>.png` (`deliver` detects the device from the pixel size) |
 
 Before writing anything, every file is re-hashed against the manifest. A
 missing or changed file stops the export. Existing destinations need
 `--overwrite`. Nothing is deleted or uploaded. Custom targets export only when
-they set `store`.
+they set `store`, and a v1 canvas of any other size is refused because its store
+is unknown. More than 8 Play or 10 App Store screenshots per device type is
+refused. Images already in a destination folder that are not part of the export
+are listed in `warnings`, because fastlane would upload them too.
 
 ## targets
 

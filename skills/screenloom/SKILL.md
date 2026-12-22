@@ -89,20 +89,27 @@ Then edit the config (schema: [schema/screenloom.schema.json](schema/screenloom.
 keys: [references/render-config.md](references/render-config.md)):
 
 - **Copy:** a two-line benefit headline, one or two short support lines and
-  an optional kicker per card. Be specific and truthful about what the
+  an optional kicker per card (usually better without). Be specific and truthful about what the
   capture actually shows. Write idiomatic copy in every requested locale,
   with correct accents and punctuation. Do not omit a locale silently.
 - **Language honesty:** set `uiLocale` to the language visible in each
-  capture. If French marketing frames an English UI, `appLanguageNotice` is
+  capture (`init` leaves it as `TODO`). If French marketing frames an English UI, `appLanguageNotice` is
   required and is drawn on the card ("Application en anglais uniquement").
   Never paint a fictional translated UI over a real capture.
 - **RTL:** set `direction: "rtl"` and a font that really covers the script.
   Never reverse strings by hand.
-- **Design:** mix `classic`, `spotlight`, `split` and `minimal` for rhythm;
-  backgrounds `rings`/`grid`/`glow`/`plain`; devices `frame`/`bare`/`outline`.
-  Every treatment draws its colors from the app palette. Make the first two
-  cards readable at thumbnail size.
-- **Fonts:** prefer the app's own licensed fonts. Never bundle proprietary
+- **Design:** lead with `hero`, then vary with `page` (needs a tall crop whose
+  bottom edge falls between rows) and `closeup` (crop to the one panel that
+  proves the headline). Use `tone: "tint"` for most cards and `"deep"` for one or
+  two. Card colors are made from `brand.colors`, so get the app's real background
+  and accent right and never pick a palette yourself. If the app's accent is too
+  loud as a full card, use `tint` or `base`. `classic`, `spotlight`, `split` and
+  `minimal` are older framed layouts; use them only when asked. Make the first
+  two cards readable at thumbnail size.
+- **Captures:** choose screens with real, varied content. An empty or plain screen
+  makes a weak card whatever the layout. Capture at 3x where possible.
+- **Fonts:** prefer the app's own licensed fonts, as static Regular and Bold
+  files (variable fonts render at one weight only). Never bundle proprietary
   fonts without permission.
 - **Feature graphic** (Google Play): add `featureGraphic` with a localized
   `tagline` and optionally a real capture. It renders 1024×500 per locale.
@@ -144,7 +151,7 @@ template. Check:
 - that the palette still reads as this app
 
 Read the `warnings` in the manifest: a glyph falling back to another font is
-allowed but deserves a look.
+allowed but deserves a look, and a missing bold font makes headlines thin.
 
 ### 7. Export and hand off
 
@@ -155,7 +162,8 @@ node scripts/screenloom.cjs export store-art/v1 --to fastlane --dest fastlane \
 
 This copies verified files into the folders fastlane `supply` (Play) and
 `deliver` (App Store) read from. It re-hashes every file against the manifest
-and refuses to overwrite unless you pass `--overwrite`. Check store locale
+and refuses to overwrite unless you pass `--overwrite`. Read its `warnings`:
+leftover images in the destination would be uploaded too. Check store locale
 codes against fastlane's supported list.
 
 Deliver the images, contact sheets, manifest and the project's config. Keep
@@ -177,7 +185,7 @@ review and live. Do not resubmit to hurry a review.
 
 | Code | Meaning | Usual fix |
 | --- | --- | --- |
-| `E_LAYOUT` | Copy does not fit, is too small, or collides with the capture | Shorten the copy, use fewer lines, or switch template (`split` gives copy more room) |
+| `E_LAYOUT` | Copy does not fit, is too small, or collides with the capture | Shorten the copy, use fewer lines, or switch template (`closeup` or `page` with a different crop) |
 | `E_CONTRAST` | A text line is below its WCAG threshold | Use a stronger color from the app's own tokens; re-run `palette` |
 | `E_GLYPH` | A character exists in none of the fonts | Add a font that covers the script, or fix a stray character |
 | `E_CONFIG` | Invalid or incomplete config, `TODO` copy, undisclosed UI language | Follow the message; check the schema |

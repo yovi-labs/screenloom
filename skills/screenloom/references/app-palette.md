@@ -3,7 +3,7 @@
 Store artwork frames the app; it should feel like the app, not like
 Screenloom. Before writing a render config, find the colors the app really
 uses for its background, text and actions. Never start from the navy/mint in
-Screenloom's own identity, the sample notebook configs or a previous project.
+Screenloom's own identity, the sample reading journal configs or a previous project.
 
 ## 1. Collect the sources
 
@@ -38,7 +38,11 @@ node scripts/screenloom.cjs palette /path/to/app --captures /path/to/captures --
 
 The scan reads local source files only (CSS, Tailwind/JSON tokens, JS/TS,
 Dart, Swift, Kotlin/Java, XML, plists, SVG; it skips dependency/build folders
-and large files). It does not modify the app or make network requests.
+and large files). It reads hex, `rgb()`, `hsl()`, `oklch()`, Dart/Kotlin
+`Color(0xFF…)` and Swift `Color(red:green:blue:)`/`Color(hex:)` values, with the
+name each is assigned to. It does not read Xcode `.colorset` files or follow
+aliases such as `primary = Purple40`; check those by hand. It does not modify
+the app or make network requests.
 
 ## 3. Read and verify the report
 
@@ -51,12 +55,11 @@ ratios against the chosen background:
 | `background` | Screen/paper surface behind everything | — | Dominant capture color when it covers at least 20% of sampled pixels; otherwise a declared background/surface token; else the most common capture color. |
 | `ink` | Headlines, brand line, primary text | 4.5:1 | Declared text token that already meets 4.5:1; otherwise the most frequent source color meeting it; otherwise a derived light/dark neutral, adjusted to reach 4.5:1. |
 | `muted` | Subtitles, footer, sequence, secondary copy | 4.5:1 | Declared secondary/muted token meeting 4.5:1; otherwise a mix of `ink` into `background` until it reaches 4.5:1. |
-| `accent` | Kicker, second headline line, notice, highlights | 3:1 | Declared brand/primary/action color with at least 0.18 saturation; if it is below 3:1 on the background, the scan shifts it toward black/white along its hue and reports the original as `accentOriginal`; otherwise the most saturated qualifying source color. |
+| `accent` | Card color for `tint` and `deep`; kicker, second headline line and notice on framed templates | — (3:1 as text on framed templates) | Declared brand/primary/action color with at least 0.18 saturation, preferring one the captures really show; without a declared one, a vivid source color or the most common vivid color in the captures. It is kept exactly as the app has it. If it is below 3:1 on the background, a note gives the variant to use on framed templates (`accentText`). |
 
-Also check the suggested `design`: the scan proposes `minimal` (light, plain,
-bare) for light backgrounds and `classic` (dark, rings, frame) for dark ones.
-That is only a starting treatment; choose layouts for the story, not for the
-palette.
+The suggested `design` is always `hero` with `tone: "tint"`: the card color is
+then made from the app's background and accent, so it follows the app whether it
+is light or dark. Vary the layouts for the story.
 
 Compare the suggestions with what you can actually see: the icon, the icon's
 contrast against its surrounding surface, real screenshots, existing store
@@ -87,15 +90,18 @@ app and not to Screenloom or an earlier project.
 
 `brand.colors` is required and must contain all four roles as six-digit hex
 values. Everything else is derived from those roles unless you override it:
-device frame/bezel and borders, shadow, divider, background glow/rings/grid
+the card color of `hero`, `page` and `closeup` (`tone`), device frame/bezel and borders, shadow, divider, background glow/rings/grid
 tint and the notice pill surface. Per-slide `colors` may swap in another
 complete palette from the same app (for example its light theme on a light
 card), but never an unrelated palette.
 
-- **Dark treatment**: use the app's dark background/ink and its accent. The
+- **Card colors**: `tint` for most cards, `deep` for one or two. Both follow the
+  app. If its accent is too loud as a full card, stay with `tint` or `base`
+  instead of choosing another color.
+- **Dark treatment** (framed templates): use the app's dark background/ink and its accent. The
   "premium dark" look comes from spacing, type scale, restrained glow/rings
   and a tinted device frame, not from Screenloom's navy/mint.
-- **Minimal light treatment**: use the app's paper/surface and text colors
+- **Minimal light treatment** (framed templates): use the app's paper/surface and text colors
   (or its light-theme tokens). A frameless or outlined capture on a plain
   background usually looks best.
 - If the app is light-only, the dark cards can use the app's dark neutral
@@ -106,15 +112,14 @@ card), but never an unrelated palette.
 
 ## 6. Resolve contrast failures honestly
 
-The renderer measures every line's contrast against its actual background
+The renderer measures every line's contrast against the background drawn behind it
 and refuses to export when large/bold text is below 3:1 or regular text is
 below 4.5:1 (`notice` is checked against the pill surface). When that happens:
 
 - Prefer a stronger color that already exists in the app (for example a
   darker/lighter text token).
-- For an accent used only on small decorative fills, the scan's adjusted
-  accent is the contrast-safe text variant; keep the original for surfaces
-  and mention both in `paletteSource`.
+- On framed templates, use the scan's `accentText` when the exact accent is too
+  pale for text, and mention both in `paletteSource`.
 - Do not lower the threshold by shrinking text or ignoring the error, and do
   not silently replace the app's color with an unrelated one.
 

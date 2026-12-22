@@ -162,10 +162,24 @@ class OutputTransaction {
     this.planned.add(rel);
   }
 
+  /** The input file that `rel` already is (same path, hardlink or symlink), if any. */
+  async linkedSource(rel) {
+    let stat;
+    try {
+      stat = await fs.stat(path.join(this.output, rel));
+    } catch (error) {
+      if (error.code === "ENOENT") return undefined;
+      throw error;
+    }
+    return this.sourceStats.find((source) => stat.dev === source.dev && stat.ino === source.ino);
+  }
+
   /** Publish staged files; `manifest` is written and moved last. Returns pruned count. */
   async commit(manifest) {
     await this.write("manifest.json", JSON.stringify(manifest, null, 2) + "\n");
-    const stale = (await listManaged(this.output)).filter((rel) => !this.planned.has(rel));
+    const stale = [];
+    for (const rel of await listManaged(this.output))
+      if (!this.planned.has(rel) && !(await this.linkedSource(rel))) stale.push(rel);
     if (stale.length && !this.prune)
       throw new ScreenloomError(
         `Output contains ${stale.length} stale export(s) not in this render: ${stale.slice(0, 4).join(", ")}${
@@ -175,16 +189,8 @@ class OutputTransaction {
       );
     // Refuse to replace any target linked to an input (hardlink, symlink or reparse point).
     for (const rel of this.planned) {
-      let stat;
-      try {
-        stat = await fs.stat(path.join(this.output, rel));
-      } catch (error) {
-        if (error.code === "ENOENT") continue;
-        throw error;
-      }
-      for (const source of this.sourceStats)
-        if (stat.dev === source.dev && stat.ino === source.ino)
-          throw new ScreenloomError(`Output would overwrite a source asset linked to ${rel} (${source.path})`, "E_OUTPUT");
+      const source = await this.linkedSource(rel);
+      if (source) throw new ScreenloomError(`Output would overwrite a source asset linked to ${rel} (${source.path})`, "E_OUTPUT");
     }
     for (const rel of [...this.planned].sort()) {
       if (rel === "manifest.json") continue;

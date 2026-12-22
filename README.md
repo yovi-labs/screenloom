@@ -35,9 +35,11 @@ unsafe ones:
   and 6.5″, iPad 13″, or custom sizes.
 - **Play feature graphic.** A 1024 × 500 banner with a localized tagline and an
   optional real capture.
-- **Four layouts.** `classic`, `spotlight`, `split` and `minimal`, each with
-  dark/light themes, background treatments and device frames. Every color
-  comes from the app's palette.
+- **Your app's colors.** Every card color is made from the app's own background
+  and accent, so each app's set looks like that app.
+- **Layouts that show the app big.** `hero`, `page` and `closeup` use a flat color
+  and one large headline. Four framed layouts (`classic`, `spotlight`, `split`,
+  `minimal`) are also included.
 - **Text that holds up.** Copy is fitted to the real glyph widths, and every
   line's contrast is measured. Text below 4.5:1 (3:1 for large text) is
   refused.
@@ -55,15 +57,21 @@ unsafe ones:
 ## Real sample captures
 
 The examples use browser captures of the included, functional
-[sample notebook](skills/screenloom/examples/demo.html). A note was typed and
-saved through its real UI, and persistence was verified by reloading. The
-notebook supports English only, so the French and Arabic artwork discloses
+[sample reading journal](skills/screenloom/examples/demo.html). Its pages were
+opened and used through the real UI, and saved data was verified by reloading.
+The journal supports English only, so the French and Arabic artwork discloses
 that on every card.
 
 ![English example](skills/screenloom/examples/expected/preview-en.png)
 ![Arabic example](skills/screenloom/examples/expected/preview-ar.png)
-![Layout variants](skills/screenloom/examples/expected/preview-variants-en.png)
 ![Feature graphics](skills/screenloom/examples/expected/feature-graphics.png)
+
+<details>
+<summary>The four framed layouts</summary>
+
+![Framed layouts](skills/screenloom/examples/expected/preview-variants-en.png)
+
+</details>
 
 ## Install
 

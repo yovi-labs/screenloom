@@ -11,13 +11,13 @@ system, the exact `error[CODE]` message and a minimal non-private config. Do not
   pointing to the directory where those packages are installed.
 - Palette scan: pass the app source directory and repeat `--captures` for each
   capture folder. Verify suggestions against the real app.
-- Low contrast: choose a darker/lighter app token or the scan's adjusted accent;
+- Low contrast: choose a darker/lighter app token or the scan's `accentText`;
   text below 4.5:1 regular / 3:1 large is rejected.
 - Missing files: resolve asset paths relative to the JSON config.
 - Missing translation: provide every requested locale on every slide.
 - Crop error: use integer coordinates within the oriented capture bounds.
 - Text too long: shorten the line; keep readable font sizes.
-- Unknown design key: allowed keys are template, theme, background, device,
+- Unknown design key: allowed keys are template, tone, theme, background, device,
   align and notice with the documented values.
 - Nonempty output: choose a fresh folder; use `--overwrite` for owned exports.
 - Stale exports: add `--prune` with `--overwrite`; unrelated files are kept.

@@ -35,10 +35,10 @@ async function doctor({ toolDirectory } = {}) {
       add(name, false, `${error.message.split("\n")[0]} — run npm ci in ${SKILL_ROOT} or pass --tools`);
     }
   }
-  for (const font of ["NotoSans.ttf", "NotoNaskhArabic.ttf"]) {
+  for (const font of ["NotoSans.ttf", "NotoSans-Bold.ttf", "NotoNaskhArabic.ttf", "NotoNaskhArabic-Bold.ttf"]) {
     try {
       const [face] = await readFont(path.join(SKILL_ROOT, "examples", "fonts", font));
-      add(`font ${font}`, face.codepoints.size > 0, `${[...face.families].join(", ")} (${face.codepoints.size} glyphs)`);
+      add(`font ${font}`, face.codepoints.size > 0, `${[...face.families].join(", ")} ${face.weight} (${face.codepoints.size} glyphs)`);
     } catch (error) {
       add(`font ${font}`, false, error.message);
     }

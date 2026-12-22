@@ -1,9 +1,9 @@
 {
-  "capturedApp": "Included sample notebook",
-  "captureMethod": "Browser UI interaction and clipped screenshot, not raster UI reconstruction",
+  "capturedApp": "Included sample reading journal",
+  "captureMethod": "Browser UI interaction and full-page screenshot, not raster UI reconstruction",
   "captureViewport": [
     390,
-    760
+    844
   ],
   "supportedAppLanguages": [
     "en"
@@ -18,16 +18,22 @@
     "https://github.com/google/fonts/tree/main/ofl/notonaskharabic"
   ],
   "paletteSource": [
-    "examples/demo.html CSS (#F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text)",
-    "assets/icon-dark.svg (#62F5C4 on #11243B) and assets/icon-light.svg (#11243B + #087D66)",
-    "examples/captures/write.png and saved.png (390 x 760)"
+    "examples/demo.html CSS: --surface #FBFCFA, --ink #1D2A23, --muted #5C6A61, --accent #2F5D46",
+    "examples/captures/*.png (real browser captures, 1170 x 2532)"
   ],
   "captures": {
-    "write.png": {
-      "sha256": "399791842b8dc5d8ebf2b92ae1bba9f10ff999811748a14b8966a6ed15b02e0d"
+    "reading.png": {
+      "sha256": "e121469fe909e6769c99f5fe1156e220ddaee05d1a173e0e8ce3771714fb98a5"
     },
-    "saved.png": {
-      "sha256": "e6e30f6df7568bffffa260d499ca40070328a2a558d9168a4fac7da02c54cce7"
+    "shelf.png": {
+      "sha256": "4c491179bae0ad383e7150a51bfff87cb3ddb610b2daeafe213053cd5739f31c"
+    },
+    "month.png": {
+      "sha256": "2920afc762d6d91e287504de6553c25bc64267925c62c7f9b1c0ff7f8c542372"
+    },
+    "lines.png": {
+      "sha256": "c10d5eb2dfab6f2f6f138d1b85314714e1292328236e22809ff07daeb9e343aa"
     }
-  }
+  },
+  "captureScale": 3
 }

@@ -1,8 +1,9 @@
 # Render configuration
 
-The renderer composes each card from a brand lockup, a feature kicker, a
-benefit headline, short support copy, a real capture in a device treatment, a
-footer and, when needed, an app-language notice. It fits real glyph bounds to
+The renderer composes each card from a benefit headline, short support copy, a
+real capture and, when needed, an app-language notice, on a color made from the
+app's palette. The framed templates add a brand lockup, a counter and a footer.
+It fits real glyph bounds to
 the text column, keeps the capture's proportions, shapes Arabic and other RTL
 scripts through the font shaper, enforces text contrast and glyph coverage,
 and refuses a UI-language mismatch that is not disclosed on the card.
@@ -35,7 +36,7 @@ dependency folders in a portable skill bundle.
 
 Start from [the example](../assets/config.example.json) and the sample configs
 in `examples/` (`all-locales.json` for English/French/Arabic, single-locale
-`en.json`/`fr.json`/`ar.json`, and `variants-en.json` for one card per layout).
+`en.json`/`fr.json`/`ar.json`, and `variants-en.json` for the four framed layouts).
 Replace example paths and copy with this project's actual captures and
 approved branding.
 
@@ -47,14 +48,15 @@ approved branding.
   - `background`: page surface behind the card
   - `ink`: primary text (brand line, first headline line)
   - `muted`: supporting text (subtitle, footer, sequence)
-  - `accent`: kicker, second headline line, notice text and highlights
+  - `accent`: the app's brand/action color. `tint` and `deep` cards are made from
+    it; framed templates use it for the kicker, second headline line and notice
   Extract them from the app itself; see [app-palette.md](app-palette.md).
 - `brand.paletteSource`: string or array of strings recording which app
   files/captures/tokens the colors came from. Stored in the manifest.
 - Optional derived colors can be overridden with six-digit hex values:
   `frame`, `frameBorder`, `frameInk`, `frameShine`, `shadow`, `accentSoft`
   (notice pill surface) and `divider`. When omitted they are computed from
-  the four app roles for the active theme, so no Screenloom colors leak in.
+  the four app roles, so no Screenloom colors leak in.
 
 ### Design variants
 
@@ -62,14 +64,32 @@ approved branding.
 
 | Key | Values | Default |
 | --- | --- | --- |
-| `template` | `classic`, `spotlight`, `split`, `minimal` | `classic` |
+| `template` | `hero`, `page`, `closeup`, `classic`, `spotlight`, `split`, `minimal` | `classic` |
+| `tone` | `tint`, `deep`, `base` (`hero`, `page`, `closeup` only) | `tint` |
 | `theme` | `dark`, `light` | template default |
 | `background` | `rings`, `grid`, `glow`, `plain` | template default |
 | `device` | `frame`, `bare`, `outline` | template default |
 | `align` | `start`, `center` (text column; `start` is right-aligned for RTL) | `start` |
 | `notice` | `pill`, `line` | `pill` |
 
-Template defaults:
+`init` writes `hero`, `page` and `closeup`. They use only `tone` and `align`:
+
+| `template` | Layout | Capture |
+| --- | --- | --- |
+| `hero` | Headline above a large phone that runs off the bottom edge. | A full screen. At least half of it must fit. |
+| `page` | The app's screen edge to edge on top, headline below. | A tall crop. Its bottom edge lands on the card color; extra height runs off the top. Without a crop, the screen starts at the top and is cut wherever the headline begins. |
+| `closeup` | Headline above one enlarged part of the app. | A crop of one panel. |
+
+| `tone` | Card color |
+| --- | --- |
+| `tint` | The app's background with a wash of its accent. |
+| `deep` | The app's exact accent. Text is the app's light or dark color, whichever reads. An accent that suits neither is darkened just enough. |
+| `base` | The app's background. |
+
+These templates draw no logo, counter or footer. The notice is a line under the
+subtitle.
+
+Framed template defaults:
 
 | `template` | `theme` | `background` | `device` | Layout |
 | --- | --- | --- | --- | --- |
@@ -96,7 +116,9 @@ fixed color sets.
   per side, height greater than width. Use `canvas` or `targets`, not both.
   With neither, the default 1080×1920 canvas renders into the flat v1 layout.
 - `fonts.files`: local TTF/OTF/TTC files covering regular and bold weights for
-  every required script. Before rendering, Screenloom reads each font's
+  every required script. Use **static** files: a variable font renders only at
+  its default weight, so its headlines would not be bold. A family with no bold
+  file is reported in `warnings`. Before rendering, Screenloom reads each font's
   character map. It stops (`E_GLYPH`) when a character exists in no supplied
   font, or when a locale's `fontFamily` matches no supplied font. It warns in
   the manifest when a glyph falls back to another supplied font. `fonts.loadSystemFonts` defaults false; set it true
@@ -112,10 +134,10 @@ fixed color sets.
   non-Latin line to a minimum: they are drawn with the locale font.
 - `locales`: map of locale identifier (safe folder name, e.g. `en`, `ar`,
   `fr-FR`) to `direction` (`ltr`/`rtl`), `fontFamily` and a localized
-  `footer`. 1–40 locales per run.
+  `footer` (required only when a card uses a framed template). 1–40 locales per run.
 - `locales[locale].appLanguageNotice`: required whenever any capture in that
-  locale uses another app language. It is included visibly in the footer (in
-  the notice pill or line). For example, French marketing around an English
+  locale uses another app language. It is drawn on the card: under the
+  subtitle, or above the footer on framed templates. For example, French marketing around an English
   capture can say *Application en anglais uniquement*. Also disclose available
   app languages in the first card and About copy when this matters to the
   installation decision.
@@ -152,7 +174,7 @@ RTL).
   "capture": "captures/home.png",
   "uiLocale": "en",
   "crop": { "left": 0, "top": 0, "width": 1170, "height": 1800 },
-  "design": { "theme": "dark", "background": "glow", "align": "start" },
+  "design": { "tone": "deep" },
   "locales": {
     "en": { "tagline": ["Plan less.", "Ship more."] },
     "fr": { "tagline": ["Planifiez moins.", "Livrez plus."] }
@@ -163,7 +185,9 @@ RTL).
 - A locale entry may set its own `capture`, `uiLocale` and `crop`.
 - With a capture whose `uiLocale` differs from the marketing locale, the
   locale's `appLanguageNotice` is drawn along the bottom edge.
-- `design.background`: `glow` (default), `rings`, `grid` or `plain`.
+- `design.tone` (`tint`, `deep` or `base`) makes a flat banner from the app's
+  colors, as on the cards.
+- `design.background`, without `tone`: `glow` (default), `rings`, `grid` or `plain`.
   `align: "center"` applies only without a capture.
 - `colors` may supply another complete app palette.
 - Play shows this banner small and may crop it. Keep the tagline short and
@@ -171,7 +195,7 @@ RTL).
 
 ### Placeholder copy
 
-Copy, footers, `sourceVersion` and `captureNotes` containing `TODO`, `TBD`,
+Copy, footers, `appLanguageNotice`, `sourceVersion` and `captureNotes` containing `TODO`, `TBD`,
 `FIXME` or "lorem ipsum" are rejected, so scaffolded placeholders never ship.
 
 ## Layout and readability checks
@@ -189,13 +213,15 @@ composition and exports flattened RGB PNGs with `sharp` and
   the canvas, and copy must not overlap the screenshot's outer device area.
   There must be enough vertical room for a capture (at least 240 scaled px
   tall).
-- **Contrast**: each text line's measured contrast against its actual
-  background must reach 3:1 for large text (≥24 px, or bold ≥18.66 px) and
-  4.5:1 for regular text. Failures name the line, colors and ratio, and
+- **Contrast**: each text line is measured against the least favorable part of
+  the drawn background behind it, including glow, rings and grid. It must reach
+  3:1 for large text (≥24 px, or bold ≥18.66 px, in 1080×1920 design px, so
+  every target follows the same rule) and 4.5:1 for regular text. The device
+  shadow is not included. Failures name the line, colors and ratio, and
   suggest re-running `screenloom palette`. The manifest records every
   measured pair.
 - **Language disclosure**: mismatched `uiLocale` without `appLanguageNotice`
-  fails, and the notice is drawn above the footer.
+  fails, and the notice is drawn on the card.
 
 Font coverage and semantic RTL correctness still require visual inspection.
 The manifest rows for `contrast` are `{label, fg, bg, ratio, required, size}`;

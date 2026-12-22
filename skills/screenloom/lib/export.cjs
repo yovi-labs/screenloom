@@ -3,9 +3,11 @@
 // manifest's SHA-256 first; nothing is uploaded and nothing is deleted.
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { ScreenloomError, assert, digest, pad2 } = require("./util.cjs");
-const { TARGETS } = require("./presets.cjs");
+const { ScreenloomError, assert, digest, pad2, posix } = require("./util.cjs");
+const { TARGETS, STORE_LIMITS } = require("./presets.cjs");
 const { LOCALE_ID } = require("./config.cjs");
+
+const IMAGE = /\.(png|jpe?g)$/i;
 
 /** Parse ["en=en-US", "fr=fr-FR"] into a map. */
 function parseLocaleMap(pairs = []) {
@@ -22,14 +24,17 @@ function parseLocaleMap(pairs = []) {
 function setsOf(manifest) {
   if (manifest.targets)
     return Object.entries(manifest.targets).map(([id, t]) => ({ id, languages: t.languages, ...platformOf(id, t.store) }));
-  return [{ id: "canvas", languages: manifest.languages, ...platformOf("play-phone", "google-play") }];
+  // A v1 canvas names no store, so only the exact Play phone size is safe to place.
+  const { width, height, store, fastlane } = TARGETS["play-phone"];
+  const [w, h] = manifest.dimensions ?? [];
+  return [{ id: `canvas ${w}×${h}`, languages: manifest.languages, ...(w === width && h === height ? { store, ...fastlane } : {}) }];
 }
 function platformOf(id, store) {
   const preset = TARGETS[id];
-  if (preset) return preset.fastlane;
-  if (store === "app-store") return { platform: "ios" };
-  if (store === "google-play") return { platform: "android", folder: "phoneScreenshots" };
-  return { platform: null };
+  if (preset) return { store: preset.store, ...preset.fastlane };
+  if (store === "app-store") return { store, platform: "ios" };
+  if (store === "google-play") return { store, platform: "android", folder: "phoneScreenshots" };
+  return {};
 }
 
 /**
@@ -54,11 +59,13 @@ async function exportFastlane({ from, dest, localeMap = {}, overwrite = false, d
   const skipped = [];
   for (const set of setsOf(manifest)) {
     if (!set.platform) {
-      skipped.push(`${set.id}: custom target without store; set "store" on the target to export it`);
+      skipped.push(`${set.id}: no store is set; use a preset in "targets", or a custom target with "store"`);
       continue;
     }
     for (const [localeId, records] of Object.entries(set.languages)) {
       const loc = storeLocale(localeId);
+      const limit = STORE_LIMITS[set.store];
+      assert(records.length <= limit, `${set.id}/${localeId}: ${records.length} screenshots, but the store accepts at most ${limit} per device type; render fewer slides`, "E_EXPORT");
       records.forEach((record, i) => {
         const n = pad2(i + 1);
         const to =
@@ -75,7 +82,7 @@ async function exportFastlane({ from, dest, localeMap = {}, overwrite = false, d
       sha256: record.sha256,
       to: path.join(target, "metadata", "android", storeLocale(localeId), "images", "featureGraphic.png"),
     });
-  assert(copies.length, "Nothing to export: the manifest lists no store-targeted files", "E_EXPORT");
+  assert(copies.length, `Nothing to export: the manifest lists no store-targeted files${skipped.length ? ` (${skipped.join("; ")})` : ""}`, "E_EXPORT");
   assert(new Set(copies.map((c) => c.to.toLowerCase())).size === copies.length, "Two exports map to the same destination; check --locale mappings", "E_EXPORT");
 
   // Verify every source before writing anything.
@@ -102,6 +109,13 @@ async function exportFastlane({ from, dest, localeMap = {}, overwrite = false, d
       await fs.copyFile(path.join(source, copy.from), copy.to, overwrite ? 0 : fs.constants.COPYFILE_EXCL);
     }
   const warnings = [];
+  // fastlane uploads whole folders, so files this export did not write would go live too.
+  const written = new Set(copies.map((c) => c.to.toLowerCase()));
+  for (const dir of new Set(copies.filter((c) => !c.to.endsWith("featureGraphic.png")).map((c) => path.dirname(c.to)))) {
+    const extra = (await fs.readdir(dir).catch(() => [])).filter((name) => IMAGE.test(name) && !written.has(path.join(dir, name).toLowerCase()));
+    if (extra.length)
+      warnings.push(`${posix(path.relative(target, dir))} also contains ${extra.join(", ")}, not part of this export. fastlane would upload them too; delete them if they are old.`);
+  }
   const locales = new Set(copies.map((c) => path.relative(target, c.to).split(path.sep)).map((p) => (p[0] === "screenshots" ? p[1] : p[2])));
   for (const loc of locales)
     if (!loc.includes("-"))
@@ -109,7 +123,7 @@ async function exportFastlane({ from, dest, localeMap = {}, overwrite = false, d
   return {
     dest: target,
     dryRun,
-    files: copies.map((c) => path.relative(target, c.to).replace(/\\/g, "/")),
+    files: copies.map((c) => posix(path.relative(target, c.to))),
     skipped,
     warnings,
   };

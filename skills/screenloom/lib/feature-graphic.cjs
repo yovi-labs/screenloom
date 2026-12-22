@@ -31,7 +31,7 @@ function background(design, colors, captureCx) {
 
 /**
  * @param {object} p
- * @param {object} p.design resolved {theme, background, align}
+ * @param {object} p.design resolved {tone?, theme, background, align}
  * @param {object} p.colors resolved colors
  * @param {object} p.entry featureGraphic.locales[localeId]
  * @param {object} p.locale locale settings
@@ -44,7 +44,7 @@ function background(design, colors, captureCx) {
 function composeFeatureGraphic(p) {
   const { colors, design, entry, locale, localeId, capture } = p;
   const rtl = locale.direction === "rtl";
-  const setter = new TextSetter({ ...p.text, typeScale: 1, width: W, height: H, background: colors.background });
+  const setter = new TextSetter({ ...p.text, typeScale: 1, width: W, height: H });
 
   // Capture sits on the trailing side (right for LTR, left for RTL).
   const captureX = capture ? (rtl ? MARGIN : W - MARGIN - CAPTURE_W) : 0;
@@ -72,14 +72,14 @@ function composeFeatureGraphic(p) {
   }).svg;
 
   // Tagline: first line ink, second line accent, vertically centered below the lockup.
-  const size = 54;
+  const size = design.tone ? 68 : 54;
   const leading = rtl ? 1.3 : 1.16;
   const lineCount = entry.tagline.length;
   let y = (p.logo && centered ? 250 : 232) + (lineCount === 1 ? 30 : 0);
   const taglineSvg = [];
   entry.tagline.forEach((line, i) => {
     const placed = setter.place(line, {
-      label: `tagline-${i + 1}`, color: i ? colors.accent : colors.ink, desired: size, min: 30,
+      label: `tagline-${i + 1}`, color: i && !design.tone ? colors.accent : colors.ink, desired: size, min: 30,
       maxWidth: columnWidth, weight: 700, x, y, anchor,
     });
     taglineSvg.push(placed.svg);
@@ -114,6 +114,7 @@ function composeFeatureGraphic(p) {
   }
 
   const bg = background(design, colors, captureCx);
+  setter.checkContrast(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>${bg.defs}</defs>${bg.body}</svg>`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>${xml(
     p.brandName
   )}</title><defs>${bg.defs}${defs}</defs>${bg.body}${device}${lockup}${taglineSvg.join("")}${notice}</svg>`;

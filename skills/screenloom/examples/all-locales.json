@@ -1,18 +1,17 @@
 {
   "$schema": "../schema/screenloom.schema.json",
   "brand": {
-    "name": "Screenloom sample",
-    "logo": "../assets/icon-dark.svg",
+    "name": "Reading journal",
+    "logo": "logo.svg",
     "colors": {
-      "background": "#11243B",
-      "ink": "#F6F8F2",
-      "muted": "#BBD1D4",
-      "accent": "#62F5C4"
+      "background": "#FBFCFA",
+      "ink": "#1D2A23",
+      "muted": "#5C6A61",
+      "accent": "#2F5D46"
     },
     "paletteSource": [
-      "examples/demo.html CSS: #F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text",
-      "assets/icon-dark.svg: #62F5C4 on #11243B (dark cards); assets/icon-light.svg: #11243B + #087D66 (light cards)",
-      "real browser captures examples/captures/write.png and saved.png (390 × 760); muted #BBD1D4 derived from ink for dark cards"
+      "examples/demo.html CSS: --surface #FBFCFA, --ink #1D2A23, --muted #5C6A61, --accent #2F5D46",
+      "examples/captures/*.png (real browser captures, 1170 x 2532)"
     ]
   },
   "canvas": {
@@ -22,119 +21,208 @@
   "fonts": {
     "files": [
       "fonts/NotoSans.ttf",
-      "fonts/NotoNaskhArabic.ttf"
+      "fonts/NotoSans-Bold.ttf",
+      "fonts/NotoNaskhArabic.ttf",
+      "fonts/NotoNaskhArabic-Bold.ttf"
     ],
     "family": "Noto Sans",
     "loadSystemFonts": false
   },
   "design": {
-    "template": "classic",
-    "theme": "dark",
-    "background": "rings",
-    "device": "frame",
-    "align": "start",
-    "notice": "pill"
+    "tone": "tint"
   },
-  "sourceVersion": "Included sample notebook 1.0.0",
-  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
+  "sourceVersion": "Included sample reading journal 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 x 844, 3x. Tapped Log 10 pages (212 to 222), then opened Shelf, Month and Lines. Keeping a line, finishing a book, starting another and reloading were also checked. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
   "locales": {
     "en": {
       "direction": "ltr",
-      "fontFamily": "Noto Sans",
-      "footer": "Real capture · Included sample app"
+      "fontFamily": "Noto Sans"
     },
     "fr": {
       "direction": "ltr",
       "fontFamily": "Noto Sans",
-      "footer": "Capture réelle · Exemple inclus",
       "appLanguageNotice": "Application en anglais uniquement"
     },
     "ar": {
       "direction": "rtl",
       "fontFamily": "Noto Naskh Arabic",
-      "footer": "لقطة حقيقية من التطبيق التجريبي",
       "appLanguageNotice": "واجهة التطبيق بالإنجليزية فقط"
     }
   },
   "slides": [
     {
-      "id": "write",
+      "id": "reading",
+      "design": {
+        "template": "hero"
+      },
       "locales": {
         "en": {
-          "capture": "captures/write.png",
+          "capture": "captures/reading.png",
           "uiLocale": "en",
-          "kicker": "MAKE ROOM FOR AN IDEA",
           "title": [
-            "Catch the thought.",
-            "Keep it close."
+            "Know where",
+            "you left off"
           ],
           "subtitle": [
-            "Write a note in a simple, quiet space."
+            "Log ten pages with one tap"
           ]
         },
         "fr": {
-          "capture": "captures/write.png",
+          "capture": "captures/reading.png",
           "uiLocale": "en",
-          "kicker": "FAITES PLACE À UNE IDÉE",
           "title": [
-            "Saisissez une idée.",
-            "Gardez le fil."
+            "Reprenez là où",
+            "vous en étiez"
           ],
           "subtitle": [
-            "Rédigez une note dans un espace épuré."
+            "Dix pages de plus en un geste"
           ]
         },
         "ar": {
-          "capture": "captures/write.png",
+          "capture": "captures/reading.png",
           "uiLocale": "en",
-          "kicker": "مساحة لفكرتك",
           "title": [
-            "دوّن فكرتك",
-            "واحتفظ بها"
+            "أكمل من حيث",
+            "توقفت"
           ],
           "subtitle": [
-            "اكتب ملاحظتك في مساحة بسيطة"
+            "سجّل عشر صفحات بلمسة واحدة"
           ]
         }
       }
     },
     {
-      "id": "saved",
+      "id": "shelf",
+      "design": {
+        "template": "page"
+      },
+      "crop": {
+        "left": 0,
+        "top": 378,
+        "width": 1170,
+        "height": 1773
+      },
       "locales": {
         "en": {
-          "capture": "captures/saved.png",
+          "capture": "captures/shelf.png",
           "uiLocale": "en",
-          "kicker": "SAVE ON THIS DEVICE",
           "title": [
-            "One click.",
-            "A note to keep."
+            "Every book",
+            "you finished"
           ],
           "subtitle": [
-            "Save locally and return to your words."
+            "A shelf that fills up as you read"
           ]
         },
         "fr": {
-          "capture": "captures/saved.png",
+          "capture": "captures/shelf.png",
           "uiLocale": "en",
-          "kicker": "ENREGISTREZ SUR CET APPAREIL",
           "title": [
-            "Un clic.",
-            "Une idée conservée."
+            "Tous vos",
+            "livres terminés"
           ],
           "subtitle": [
-            "Enregistrez et retrouvez votre note."
+            "Une étagère qui se remplit avec vous"
           ]
         },
         "ar": {
-          "capture": "captures/saved.png",
+          "capture": "captures/shelf.png",
           "uiLocale": "en",
-          "kicker": "احفظ على هذا الجهاز",
           "title": [
-            "بنقرة واحدة",
-            "تبقى فكرتك معك"
+            "كل كتاب",
+            "أنهيته"
           ],
           "subtitle": [
-            "احفظ محلياً وعُد إلى ملاحظتك"
+            "رفّ يمتلئ كلما قرأت"
+          ]
+        }
+      }
+    },
+    {
+      "id": "month",
+      "design": {
+        "template": "closeup",
+        "tone": "deep"
+      },
+      "crop": {
+        "left": 0,
+        "top": 120,
+        "width": 1170,
+        "height": 1440
+      },
+      "locales": {
+        "en": {
+          "capture": "captures/month.png",
+          "uiLocale": "en",
+          "title": [
+            "See your",
+            "reading month"
+          ],
+          "subtitle": [
+            "Darker days mean more pages"
+          ]
+        },
+        "fr": {
+          "capture": "captures/month.png",
+          "uiLocale": "en",
+          "title": [
+            "Votre mois",
+            "de lecture"
+          ],
+          "subtitle": [
+            "Plus le jour est foncé, plus vous avez lu"
+          ]
+        },
+        "ar": {
+          "capture": "captures/month.png",
+          "uiLocale": "en",
+          "title": [
+            "شهرك",
+            "في القراءة"
+          ],
+          "subtitle": [
+            "كلما كان اليوم أغمق زادت الصفحات"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lines",
+      "design": {
+        "template": "hero"
+      },
+      "locales": {
+        "en": {
+          "capture": "captures/lines.png",
+          "uiLocale": "en",
+          "title": [
+            "Keep the lines",
+            "you love"
+          ],
+          "subtitle": [
+            "Saved with the book and page"
+          ]
+        },
+        "fr": {
+          "capture": "captures/lines.png",
+          "uiLocale": "en",
+          "title": [
+            "Gardez les phrases",
+            "que vous aimez"
+          ],
+          "subtitle": [
+            "Avec le livre et la page"
+          ]
+        },
+        "ar": {
+          "capture": "captures/lines.png",
+          "uiLocale": "en",
+          "title": [
+            "احتفظ بالعبارات",
+            "التي تحبها"
+          ],
+          "subtitle": [
+            "مع اسم الكتاب ورقم الصفحة"
           ]
         }
       }

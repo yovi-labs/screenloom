@@ -1,18 +1,18 @@
 {
   "$schema": "../schema/screenloom.schema.json",
   "brand": {
-    "name": "Screenloom sample",
-    "logo": "../assets/icon-dark.svg",
+    "name": "Reading journal",
+    "logo": "logo.svg",
     "colors": {
-      "background": "#11243B",
-      "ink": "#F6F8F2",
-      "muted": "#BBD1D4",
-      "accent": "#62F5C4"
+      "background": "#1D2A23",
+      "ink": "#FBFCFA",
+      "muted": "#C3CDC5",
+      "accent": "#A7CDB6"
     },
     "paletteSource": [
-      "examples/demo.html CSS: #F6F8F2 paper, #11243B ink/button, #087D66 actions, #4B6270 body text",
-      "assets/icon-dark.svg: #62F5C4 on #11243B (dark cards); assets/icon-light.svg: #11243B + #087D66 (light cards)",
-      "real browser captures examples/captures/write.png and saved.png (390 × 760); muted #BBD1D4 derived from ink for dark cards"
+      "examples/demo.html CSS: --surface #FBFCFA, --ink #1D2A23, --muted #5C6A61, --accent #2F5D46",
+      "examples/captures/*.png (real browser captures, 1170 x 2532)",
+      "dark cards: the app's ink #1D2A23 as background, its surface #FBFCFA as ink; muted and accent are lighter mixes of the app's own muted and accent"
     ]
   },
   "canvas": {
@@ -22,7 +22,9 @@
   "fonts": {
     "files": [
       "fonts/NotoSans.ttf",
-      "fonts/NotoNaskhArabic.ttf"
+      "fonts/NotoSans-Bold.ttf",
+      "fonts/NotoNaskhArabic.ttf",
+      "fonts/NotoNaskhArabic-Bold.ttf"
     ],
     "family": "Noto Sans",
     "loadSystemFonts": false
@@ -31,8 +33,8 @@
     "align": "start",
     "notice": "pill"
   },
-  "sourceVersion": "Included sample notebook 1.0.0",
-  "captureNotes": "Real browser captures of examples/demo.html at 390 × 760. Typed the sample note, captured write.png, clicked Save note, observed Saved on this device, captured saved.png and reloaded to verify persistence. The sample app UI supports English only; marketing copy here is English.",
+  "sourceVersion": "Included sample reading journal 1.0.0",
+  "captureNotes": "Real browser captures of examples/demo.html at 390 x 844, 3x. Tapped Log 10 pages (212 to 222), then opened Shelf, Month and Lines. Keeping a line, finishing a book, starting another and reloading were also checked. The sample app UI supports English only. Marketing copy is translated; pixels are unchanged.",
   "locales": {
     "en": {
       "direction": "ltr",
@@ -42,7 +44,7 @@
   },
   "slides": [
     {
-      "id": "catch",
+      "id": "reading",
       "design": {
         "template": "classic",
         "background": "rings",
@@ -50,21 +52,21 @@
       },
       "locales": {
         "en": {
-          "capture": "captures/write.png",
+          "capture": "captures/reading.png",
           "uiLocale": "en",
-          "kicker": "MAKE ROOM FOR AN IDEA",
           "title": [
-            "Catch the thought.",
-            "Keep it close."
+            "Know where",
+            "you left off"
           ],
           "subtitle": [
-            "Write a note in a simple, quiet space."
-          ]
+            "Log ten pages with one tap"
+          ],
+          "kicker": "Pick up the page"
         }
       }
     },
     {
-      "id": "save",
+      "id": "shelf",
       "design": {
         "template": "spotlight",
         "background": "glow",
@@ -72,21 +74,21 @@
       },
       "locales": {
         "en": {
-          "capture": "captures/saved.png",
+          "capture": "captures/shelf.png",
           "uiLocale": "en",
-          "kicker": "SAVE ON THIS DEVICE",
           "title": [
-            "One click.",
-            "A note to keep."
+            "Every book",
+            "you finished"
           ],
           "subtitle": [
-            "Save locally and come back to your words."
-          ]
+            "A shelf that fills up as you read"
+          ],
+          "kicker": "Finished books"
         }
       }
     },
     {
-      "id": "return",
+      "id": "month",
       "design": {
         "template": "split",
         "background": "grid",
@@ -94,46 +96,46 @@
       },
       "locales": {
         "en": {
-          "capture": "captures/saved.png",
+          "capture": "captures/month.png",
           "uiLocale": "en",
-          "kicker": "COME BACK ANY TIME",
           "title": [
-            "Your note waits.",
-            "Pick up the thread."
+            "See your",
+            "reading month"
           ],
           "subtitle": [
-            "Reopen the sample and the saved note is still there."
-          ]
+            "Darker days mean more pages"
+          ],
+          "kicker": "December so far"
         }
       }
     },
     {
-      "id": "calm",
+      "id": "lines",
       "design": {
         "template": "minimal",
         "background": "plain",
-        "device": "bare"
-      },
-      "logo": "../assets/icon-light.svg",
-      "colors": {
-        "background": "#F6F8F2",
-        "ink": "#11243B",
-        "muted": "#4B6270",
-        "accent": "#087D66"
+        "device": "bare",
+        "theme": "light"
       },
       "locales": {
         "en": {
-          "capture": "captures/write.png",
+          "capture": "captures/lines.png",
           "uiLocale": "en",
-          "kicker": "A QUIET PLACE TO WRITE",
           "title": [
-            "Thoughts down.",
-            "Nothing else in the way."
+            "Keep the lines",
+            "you love"
           ],
           "subtitle": [
-            "A focused notebook screen with one clear action."
-          ]
+            "Saved with the book and page"
+          ],
+          "kicker": "Passages"
         }
+      },
+      "colors": {
+        "background": "#FBFCFA",
+        "ink": "#1D2A23",
+        "muted": "#5C6A61",
+        "accent": "#2F5D46"
       }
     }
   ]

@@ -41,6 +41,8 @@ const TARGETS = {
     fastlane: { platform: "ios" },
   },
 };
+/** Most screenshots each store accepts per device type and locale. */
+const STORE_LIMITS = { "google-play": 8, "app-store": 10 };
 const FEATURE_GRAPHIC = { width: 1024, height: 500 };
 const TARGET_ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 
@@ -91,4 +93,4 @@ function resolveTargets(config, override) {
   return { nested: true, targets };
 }
 
-module.exports = { TARGETS, FEATURE_GRAPHIC, resolveTargets, checkPortrait };
+module.exports = { TARGETS, STORE_LIMITS, FEATURE_GRAPHIC, resolveTargets, checkPortrait };

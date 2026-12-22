@@ -1,5 +1,46 @@
 # Changelog
 
+## 2.1.0 — 2026-12-22
+
+**New design**
+
+- Three new templates: `hero` (a large phone running off the bottom edge),
+  `page` (the app's screen edge to edge) and `closeup` (one part of the app,
+  enlarged). They use a flat color, one large headline and no logo row, counter,
+  glow or rings.
+- Card colors come from the app. `tone` makes the card color from the app's own
+  background and accent: `tint` (default), `deep` (the exact accent) or `base`.
+  Text color is chosen so it stays readable.
+- `init` starts new configs with the new templates. `classic`, `spotlight`,
+  `split` and `minimal` still work, and a config that names no template still
+  gets `classic`.
+- The feature graphic accepts `design.tone`.
+- `footer` is required only when a card uses one of the four framed templates.
+- The palette scan prefers an accent the captures really show, falls back to the
+  captures when the source declares none, keeps the app's exact accent, and
+  ignores Screenloom's own configs and manifests.
+- New sample app: a working reading journal, captured at 1170 × 2532. It replaces
+  the sample notebook and its captures.
+
+**Fixed**
+
+- Bold text now renders bold. The bundled variable fonts always drew at regular
+  weight, so static Noto Sans Bold and Noto Naskh Arabic Bold are included. A
+  font family without a bold file is reported in `warnings`. Existing configs
+  should add the Bold files to `fonts.files`.
+- `--prune` no longer deletes a source capture stored in the output folder.
+- `init` writes `uiLocale` as `TODO` instead of assuming each capture matches
+  the marketing language, which hid the language notice. `TODO` is also refused
+  in `appLanguageNotice`.
+- The palette scan reads color names in Dart, Kotlin, Android XML, Swift and
+  JSON, and reads `hsl()`, `oklch()`, bare HSL channels and SwiftUI colors.
+- `export` refuses more screenshots than a store accepts, lists leftover images
+  that fastlane would also upload, and refuses a v1 canvas that is not
+  1080×1920 instead of filing it under Google Play.
+- Contrast is measured on the drawn background, including glow, rings and grid,
+  and uses the same text-size rule on every target. Some low-contrast palettes
+  that passed before are now refused.
+
 ## 2.0.0 — 2026-12-21
 
 **Engine and architecture**

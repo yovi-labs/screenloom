@@ -5,8 +5,10 @@ const path = require("node:path");
 const { ScreenloomError, assert, digest, pad2, posix } = require("./util.cjs");
 const { packages } = require("./deps.cjs");
 const { loadPlan } = require("./config.cjs");
-const { resolveDesign, resolveColors } = require("./design.cjs");
+const { POSTERS, resolveDesign, resolveColors, toneColors } = require("./design.cjs");
 const { composeSlide } = require("./compose.cjs");
+const { composePoster } = require("./poster.cjs");
+const { STORE_LIMITS } = require("./presets.cjs");
 const { composeFeatureGraphic, FEATURE_GRAPHIC } = require("./feature-graphic.cjs");
 const { checkGlyphs } = require("./fonts.cjs");
 const { OutputTransaction, NullSink } = require("./output.cjs");
@@ -90,6 +92,11 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
       "E_GLYPH"
     );
 
+  const warnings = [...glyphs.warnings];
+  for (const target of targets)
+    if (config.slides.length > STORE_LIMITS[target.store])
+      warnings.push(`${target.id}: ${config.slides.length} cards, but the store accepts at most ${STORE_LIMITS[target.store]} per device type; export will refuse this set.`);
+
   const logoByRaw = new Map();
   for (let i = 0; i < plan.logoInputs.length; i++) {
     const file = plan.logoFiles[i];
@@ -130,10 +137,14 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
           const copy = slide.locales[localeId];
           const label = `${slide.id}/${localeId}`;
           const design = resolveDesign(config.design, slide.design);
-          const colors = resolveColors({ ...config.brand.colors, ...(slide.colors ?? {}) }, design.theme);
+          const poster = POSTERS.includes(design.template);
+          const appColors = { ...config.brand.colors, ...(slide.colors ?? {}) };
+          const colors = poster ? toneColors(appColors, design.tone) : resolveColors(appColors, design.theme);
           const sourceFile = plan.localFile(copy.capture);
-          const capture = await captures(sourceFile, copy.crop ?? slide.crop, label);
-          const card = composeSlide({
+          const crop = copy.crop ?? slide.crop;
+          const capture = await captures(sourceFile, crop, label);
+          const card = (poster ? composePoster : composeSlide)({
+            cropped: Boolean(crop),
             canvas: target, design, colors, copy, locale, localeId, label,
             brandName: config.brand.name,
             logo: slide.logo ? logoByRaw.get(slide.logo) : brandLogo,
@@ -191,7 +202,7 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
     }
 
     if (featureGraphic) manifest.featureGraphic = await renderFeatureGraphics({ plan, deps, captures, logo: brandLogo, sink, dryRun, pickFamily: glyphs.pickFamily });
-    if (glyphs.warnings.length) manifest.warnings = glyphs.warnings;
+    if (warnings.length) manifest.warnings = warnings;
 
     const result = {
       output,
@@ -199,7 +210,7 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
       targets: targets.map((t) => t.id),
       screenshots,
       featureGraphics: featureGraphic ? localeEntries.length : 0,
-      warnings: glyphs.warnings,
+      warnings,
     };
     if (dryRun) return { ...result, dryRun: true, files: [...sink.planned], manifest };
     result.pruned = await sink.commit(manifest);
@@ -212,8 +223,9 @@ async function renderConfig({ configPath, outDirectory, toolDirectory, overwrite
 async function renderFeatureGraphics({ plan, deps, captures, logo, sink, dryRun, pickFamily = {} }) {
   const { config, localeEntries, fontOptions, featureGraphic: fg, base } = plan;
   const { Resvg } = deps;
-  const design = { theme: "dark", background: "glow", align: "start", ...(fg.design ?? {}) };
-  const colors = resolveColors({ ...config.brand.colors, ...(fg.colors ?? {}) }, design.theme);
+  const design = { theme: "dark", background: fg.design?.tone ? "plain" : "glow", align: "start", ...(fg.design ?? {}) };
+  const appColors = { ...config.brand.colors, ...(fg.colors ?? {}) };
+  const colors = design.tone ? toneColors(appColors, design.tone) : resolveColors(appColors, design.theme);
   const out = {};
   for (const [localeId, locale] of localeEntries) {
     const entry = fg.locales[localeId];

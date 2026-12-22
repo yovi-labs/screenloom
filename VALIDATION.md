@@ -1,5 +1,16 @@
 # Validation
 
+Screenloom 2.1.0 was tested on Windows x64 (Node.js 24.22.1) and Linux (Node.js 22 in Docker): `npm test`
+passed all checks, and the example cards were re-rendered and inspected for the
+Play phone, iPhone 6.9″ and iPad 13″ sizes. The scan, `init` and render flow was
+also run on four recolored copies of the sample app (violet on dark, orange,
+yellow and blue). Each time the scan returned the app's exact background, text
+and accent colors. Contrast inside a capture is the app's own and is not checked.
+The Arabic and French copy has not been reviewed by a native speaker.
+
+The pixel comparison with 1.1.0 below applies to 2.0.0 only, because 2.1.0
+changes text weight. The rest of this page describes 2.0.0 and its sample app.
+
 Screenloom 2.0.0 was tested on Windows x64 with Node.js 24.22.3, from the
 standalone `skills/screenloom` folder with its own `npm ci` dependencies
 (sharp 0.35.5, @resvg/resvg-js 2.6.2).
@@ -43,7 +54,7 @@ page.
 
 Not yet verified:
 
-- macOS and Linux runs. The CI workflow covers them once the repository is pushed.
+- macOS runs (Linux was first tested with 2.1.0, see above).
 - Installing through a live Claude Code marketplace or Codex skill installer.
 - Uploading through fastlane `supply`/`deliver`. Folder layouts follow
   fastlane's documented conventions, but no upload was run.

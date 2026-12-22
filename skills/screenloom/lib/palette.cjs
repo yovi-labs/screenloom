@@ -27,6 +27,11 @@ const { HEX, clamp, hexToRgb, luminance, contrast, saturation } = color;
 // The palette report uses uppercase hex, matching most design-token files.
 const rgbToHex = (rgb) => color.rgbToHex(rgb).toUpperCase();
 const mix = (a, b, t) => color.mix(a, b, t).toUpperCase();
+// The name a color is assigned to: `primary: "#…"`, `primary = Color(0x…`, `let primary: Color = Color(hex: "…`.
+const ASSIGNED =
+  /([A-Za-z_$][\w-]*)["']?\s*(?::\s*[\w.<>?]+\s*=|[:=])\s*(?:(?:const|new)\s+)?["']?(?:[\w.]+\(\s*(?:\w+:\s*)?)?["']?\s*$/;
+// Screenloom configs and manifests hold card colors, not the app's.
+const OWN_JSON = /"generator":\s*"screenloom@|"\$schema":\s*"[^"]*screenloom\.schema\.json"/;
 const normKey = (key) => String(key).toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const ROLE_HINTS = {
@@ -84,27 +89,26 @@ function addColor(map, hex, meta) {
 }
 
 function scanLine(line, file, lineNo, rel, map, ext) {
-  const record = (hex, index, length, extraKey) => {
-    const before = line.slice(0, index);
+  const record = (hex, index) => {
+    const before = line.slice(Math.max(0, index - 200), index);
     let key = "";
-    const cssVar = before.match(/--([A-Za-z][\w-]*)\s*:/);
+    const cssVar = before.match(/--([A-Za-z][\w-]*)\s*:[^;]*$/);
     if (cssVar) key = cssVar[1];
     else {
-      const named = before.match(/([A-Za-z_$][\w-]*)\s*[:=]\s*["']?\s*$/);
+      // Android XML names the element: <color name="primary">#…
+      const named = before.match(/\bname="([\w.]+)"[^<>]*>\s*$/) ?? before.match(ASSIGNED);
       if (named) key = named[1];
     }
-    if (!key && extraKey) key = extraKey;
     addColor(map, hex.toUpperCase(), {
       key,
       source: `${rel}:${lineNo}${key ? ` (${key})` : ""}`,
     });
-    return length;
   };
   // Flutter / Android / Swift integer colors: 0xAARRGGBB
   if ([".dart", ".kt", ".kts", ".java", ".swift", ".xml"].includes(ext)) {
     for (const m of line.matchAll(/0x([0-9a-fA-F]{8})\b/g)) {
       const raw = m[1];
-      if (raw.slice(0, 2).toUpperCase() === "FF") record(`#${raw.slice(2)}`, m.index, m[0].length);
+      if (raw.slice(0, 2).toUpperCase() === "FF") record(`#${raw.slice(2)}`, m.index);
     }
   }
   // Hex colors (3, 4, 6, 8 digits). 8-digit CSS colors keep RGB and drop alpha.
@@ -120,13 +124,26 @@ function scanLine(line, file, lineNo, rel, map, ext) {
       if (ext === ".xml" && value.slice(0, 2).toUpperCase() !== "FF") continue;
       hex = ext === ".xml" ? `#${value.slice(2)}` : `#${value.slice(0, 6)}`;
     }
-    record(hex, m.index, m[0].length);
+    record(hex, m.index);
   }
   // rgb()/rgba()
   for (const m of line.matchAll(/rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,/]+([\d.]+))?/gi)) {
     if (m[4] !== undefined && Number(m[4]) < 0.5) continue;
     const rgb = [m[1], m[2], m[3]].map((v) => clamp(Number(v), 0, 255));
-    record(rgbToHex(rgb), m.index, m[0].length);
+    record(rgbToHex(rgb), m.index);
+  }
+  const visible = (alpha) => alpha === undefined || parseFloat(alpha) / (alpha.endsWith("%") ? 100 : 1) >= 0.5;
+  // hsl()/hsla() and bare shadcn-style channels: --primary: 262 83% 58%
+  for (const m of line.matchAll(/(?:\bhsla?\(\s*|--[\w-]+:\s*)(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%(?:[\s,/]+([\d.]+%?))?/dgi))
+    if (visible(m[4])) record(rgbToHex(color.hslToRgb(Number(m[1]), m[2] / 100, m[3] / 100)), m.indices[1][0]);
+  for (const m of line.matchAll(/\boklch\(\s*([\d.]+)(%?)\s+([\d.]+)(%?)\s+(-?[\d.]+)(?:deg)?(?:\s*\/\s*([\d.]+%?))?/dgi))
+    if (visible(m[6])) record(rgbToHex(color.oklchToRgb(m[1] / (m[2] ? 100 : 1), m[3] * (m[4] ? 0.004 : 1), Number(m[5]))), m.indices[1][0]);
+  if (ext === ".swift") {
+    // Color(hex: "6750A4") and UIColor(hex: 0x6750A4)
+    for (const m of line.matchAll(/\bhex\w*:\s*(?:"|0x)([0-9a-fA-F]{6})\b/g)) record(`#${m[1]}`, m.index);
+    // Color(red: 0.4, green: 0.31, blue: 0.64), or channels written as 103/255
+    for (const m of line.matchAll(/\bred:\s*([\d.]+)(\s*\/\s*255(?:\.0)?)?,\s*green:\s*([\d.]+)[^,]*,\s*blue:\s*([\d.]+)[^,)]*(?:,\s*(?:opacity|alpha):\s*([\d.]+))?/g))
+      if (visible(m[5])) record(rgbToHex([m[1], m[3], m[4]].map((v) => v * (m[2] ? 1 : 255))), line.lastIndexOf("(", m.index) + 1);
   }
 }
 
@@ -134,6 +151,7 @@ async function sampleCaptures(sharp, files, root) {
   if (!sharp) return { note: "sharp is unavailable; capture sampling was skipped", captures: [], overall: [] };
   const captures = [];
   const totals = new Map();
+  const exact = new Map(); // unblended pixels: small buttons keep their true color
   for (const file of files.slice(0, MAX_CAPTURES)) {
     try {
       const { data, info } = await sharp(file)
@@ -143,6 +161,11 @@ async function sampleCaptures(sharp, files, root) {
         .raw()
         .toBuffer({ resolveWithObject: true });
       const channels = info.channels || 3;
+      const raw = await sharp(file).rotate().resize(240, 240, { fit: "inside", kernel: "nearest" }).removeAlpha().raw().toBuffer();
+      for (let i = 0; i + 3 <= raw.length; i += 3) {
+        const hex = rgbToHex([raw[i], raw[i + 1], raw[i + 2]]);
+        exact.set(hex, (exact.get(hex) ?? 0) + 1);
+      }
       const buckets = new Map();
       let total = 0;
       for (let i = 0; i + channels <= data.length; i += channels) {
@@ -191,7 +214,7 @@ async function sampleCaptures(sharp, files, root) {
       hex: rgbToHex([t.r / t.count, t.g / t.count, t.b / t.count]),
       share: Number((t.count / totalPixels).toFixed(3)),
     }));
-  return { captures, overall, note: null };
+  return { captures, overall, exact, note: null };
 }
 
 function roleMatches(keys, role) {
@@ -238,6 +261,7 @@ async function suggest(sharp, projectDir, captureArgs, toolsDir) {
       continue;
     }
     if (text.includes("\u0000")) continue;
+    if (ext === ".json" && OWN_JSON.test(text)) continue;
     scanned += 1;
     const rel = path.relative(project, file).replace(/\\/g, "/");
     const lines = text.split(/\r?\n/);
@@ -376,21 +400,34 @@ async function suggest(sharp, projectDir, captureArgs, toolsDir) {
     mutedReason = "derived by mixing ink into background until 4.5:1";
   }
 
-  // accent: declared brand/action color, adjusted along its own hue if text contrast is low
-  const accentSource =
-    byRole("accent").find((c) => c.saturated >= 0.18 && c.hex !== background) ?? null;
+  // accent: declared brand/action color, kept exactly as the app has it
+  // A declared accent that the captures really show beats one that is only in the source.
+  const exact = [...(sampled.exact ?? [])];
+  const pixels = exact.reduce((sum, [, n]) => sum + n, 0);
+  const shown = (hex) => exact.reduce((sum, [seen, n]) => sum + (closeColor(seen, hex) <= 6 ? n : 0), 0) >= pixels * 0.0005;
+  const firstShown = (colors) => (pixels ? colors.find((c) => shown(c.hex)) : undefined);
+  const declared = byRole("accent").filter((c) => c.saturated >= 0.18 && c.hex !== background);
+  const accentSource = firstShown(declared) ?? declared[0] ?? null;
   let accent;
   let accentReason;
-  let accentOriginal = null;
+  let accentText = null;
   if (accentSource) {
     accent = accentSource.hex;
     accentReason = `source key "${[...accentSource.keys].join(", ")}"`;
     paletteSource.push(`${accentSource.sources[0]} ${accent}`);
   } else {
-    const vivid = list
+    const vivids = list
       .filter((c) => c.saturated >= 0.25 && contrast(c.hex, background) >= 1.5)
-      .sort((a, b) => b.saturated - a.saturated || b.count - a.count)[0];
-    if (vivid) {
+      .sort((a, b) => b.saturated - a.saturated || b.count - a.count);
+    const onScreen = exact
+      .filter(([hex, n]) => n >= pixels * 0.0005 && saturation(hex) >= 0.25 && closeColor(hex, background) > 40)
+      .sort((a, b) => b[1] - a[1])[0];
+    const vivid = firstShown(vivids) ?? (onScreen ? null : vivids[0]);
+    if (onScreen && !vivid) {
+      accent = onScreen[0];
+      accentReason = "most common vivid color in the captures (no accent declared in source)";
+      paletteSource.push(`captures (vivid ${accent})`);
+    } else if (vivid) {
       accent = vivid.hex;
       accentReason = "most saturated source color";
       paletteSource.push(`${vivid.sources[0]} ${accent}`);
@@ -399,13 +436,18 @@ async function suggest(sharp, projectDir, captureArgs, toolsDir) {
       accentReason = "derived from ink/background (no chromatic color found)";
     }
   }
-  const accentFixed = adjustToContrast(accent, background, 3);
+  // The suggested cards use the accent as a field, so keep the app's exact color. Only the
+  // framed templates print text in it. Those also draw a glow on dark backgrounds.
+  const behind = theme === "dark" ? mix(background, accent, 0.1) : background;
+  const accentFixed = adjustToContrast(accent, behind, 3);
   if (accentFixed.adjusted) {
-    accentOriginal = accent;
-    notes.push(
-      `accent ${accent} adjusted to ${accentFixed.hex} to reach 3:1 for large headline text on ${background}; keep ${accent} for decorative fills if desired.`
-    );
-    accent = accentFixed.hex;
+    accentText = accentFixed.hex;
+    notes.push(`accent ${accent} is below 3:1 as text on ${background}; if you use classic, spotlight, split or minimal, set accent to ${accentFixed.hex}.`);
+  }
+  const mutedFixed = adjustToContrast(muted, behind, 4.5);
+  if (mutedFixed.adjusted) {
+    notes.push(`muted ${muted} adjusted to ${mutedFixed.hex} to keep 4.5:1 over the background glow.`);
+    muted = mutedFixed.hex;
   }
 
   const colors = { background, ink, muted, accent };
@@ -415,13 +457,7 @@ async function suggest(sharp, projectDir, captureArgs, toolsDir) {
     muted: Number(contrast(muted, background).toFixed(2)),
     accent: Number(contrast(accent, background).toFixed(2)),
   };
-  const template = theme === "light" ? "minimal" : "classic";
-  const design = {
-    template,
-    theme,
-    background: theme === "light" ? "plain" : "rings",
-    device: theme === "light" ? "bare" : "frame",
-  };
+  const design = { template: "hero", tone: "tint" };
   if (!list.length) notes.push("No color declarations were found in the scanned source files.");
   if (!captureFiles.length)
     notes.push("No captures were sampled; pass --captures <directory-or-file> with real app screenshots.");
@@ -449,7 +485,7 @@ async function suggest(sharp, projectDir, captureArgs, toolsDir) {
         ink: inkReason,
         muted: mutedReason,
         accent: accentReason,
-        ...(accentOriginal ? { accentOriginal } : {}),
+        ...(accentText ? { accentText } : {}),
       },
     },
     notes,

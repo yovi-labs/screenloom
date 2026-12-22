@@ -1,6 +1,76 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Screenloom sample notebook</title>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample reading journal</title>
 <style>
-@font-face{font-family:Noto;src:url('fonts/NotoSans.ttf')}*{box-sizing:border-box}body{margin:0;background:#F6F8F2;color:#11243B;font:16px Noto,sans-serif}.app{width:390px;height:760px;padding:30px 24px;background:#F6F8F2}header{font-size:13px;letter-spacing:2px;color:#087D66;margin-bottom:48px}h1{font-size:38px;letter-spacing:-1.5px;line-height:1.1;margin:0 0 16px}p{line-height:1.6;color:#4B6270}.pill{border:1px solid #CAD7D3;border-radius:24px;padding:8px 12px;font-size:12px;display:inline-block;margin:20px 0}.card{background:white;border:1px solid #D7E0DB;border-radius:20px;padding:22px;margin-top:24px}textarea{width:100%;height:155px;border:0;resize:none;outline:0;font:18px Noto;background:transparent;color:#11243B}button{border:0;border-radius:14px;background:#11243B;color:white;padding:14px 22px;font:16px Noto;cursor:pointer}.saved{color:#087D66;min-height:28px;margin-top:20px}.foot{margin-top:32px;font-size:12px;color:#627774}
-</style><main class="app"><header>SCREENLOOM / SAMPLE NOTEBOOK</header><h1>A place for<br>your next idea.</h1><p>Write a note and save it on this device.</p><span class="pill">RUNNABLE DEMO · ENGLISH UI</span><section class="card"><textarea aria-label="Your note" placeholder="Write your note here"></textarea><button id="save">Save note</button><div class="saved" role="status"></div></section><p class="foot">A distributable sample for screenshot testing.<br>No account. No server. No real customer data.</p></main><script>
-const input=document.querySelector('textarea'),status=document.querySelector('[role=status]');const storage={get(){try{return localStorage.getItem('screenloom-demo-note')||''}catch{return''}},set(value){try{localStorage.setItem('screenloom-demo-note',value);return true}catch{return false}}};input.value=storage.get();document.querySelector('#save').onclick=()=>{status.textContent=storage.set(input.value)?'Saved on this device':'Storage is unavailable in this browser';};
-</script></html>
+@font-face{font-family:Noto;src:url(fonts/NotoSans.ttf);font-weight:100 900}
+:root{--surface:#FBFCFA;--ink:#1D2A23;--muted:#5C6A61;--accent:#2F5D46;--soft:#E3E9DD}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.4 Noto,sans-serif}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{min-height:100vh;padding:56px 24px 104px}
+h1{margin:0;font:400 34px/1.15 Georgia,serif;letter-spacing:-.4px}
+.sub{margin:4px 0 0;color:var(--muted)}
+.cover{position:relative;display:block;overflow:hidden;border-radius:3px 6px 6px 3px;box-shadow:0 1px 2px #0003,0 16px 32px -8px #0005}
+.cover svg{display:block;width:100%;height:100%}
+.cover::after{content:"";position:absolute;inset:0 auto 0 0;width:7%;background:linear-gradient(90deg,#0000 55%,#0003 75%,#fff2)}
+.now{text-align:center}.now .cover{width:180px;height:270px;margin:0 auto 24px}
+.now h1{font-size:30px}
+.prog{display:flex;justify-content:space-between;margin:24px 0 8px;font-variant-numeric:tabular-nums}.prog span{color:var(--muted)}.prog b{font-weight:600}
+.track{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.track i{display:block;height:100%;background:var(--accent)}
+.log{width:100%;height:56px;margin-top:20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;font-size:17px}
+.quiet{height:44px;margin-top:8px;padding:0 16px;color:var(--accent);font-weight:600}
+form{display:grid;gap:16px;margin-top:24px}label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+input{width:100%;height:48px;padding:0 14px;border-radius:12px;background:var(--soft);color:var(--ink);font-size:16px}
+.keep{grid-template-columns:1fr auto;gap:8px}.keep button{padding:0 20px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600}
+nav{position:fixed;inset:auto 0 0;height:84px;padding:0 24px 20px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--soft)}
+nav button{display:grid;justify-items:center;align-content:center;gap:4px;font-size:12px;color:var(--muted)}
+nav [aria-current]{color:var(--accent);font-weight:600}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.shelf{display:flex;align-items:flex-end;gap:2px;height:196px;margin:0 -24px;padding:0 16px;border-bottom:10px solid var(--soft)}
+.shelf:first-of-type{margin-top:8px}
+.spine{flex:1 1 var(--w);min-width:0;height:var(--h);border-radius:3px 3px 0 0;background:linear-gradient(90deg,#0003,#fff2 18%,#0000 40%,#0000 80%,#0003),var(--c);color:var(--t);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:14px/1 Georgia,serif;white-space:nowrap;overflow:hidden;position:relative}
+.spine::before,.spine::after{content:"";position:absolute;inset:12px 0 auto;height:2px;background:currentColor;opacity:.55}.spine::after{inset:auto 0 12px}
+.cal{margin-top:24px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week span{text-align:center;font-size:13px;color:var(--muted);padding-bottom:4px}
+.day{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--accent) var(--p),var(--soft))}
+.day.dark{color:#fff}.day.off{background:none;color:var(--muted)}.day.today{outline:2px solid var(--ink);outline-offset:2px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;gap:12px}.sum b{display:block;font:400 32px/1.1 Georgia,serif;font-variant-numeric:lining-nums}.sum span{color:var(--muted);font-size:14px}
+.pass{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:24px 0;border-bottom:1px solid var(--soft)}
+.pass .cover{width:52px;height:78px;box-shadow:0 1px 2px #0003,0 6px 12px -4px #0004}
+.pass p{margin:0 0 8px;font:21px/1.4 Georgia,serif}.pass span{color:var(--muted);font-size:14px}
+</style>
+<main id="app"></main><nav id="nav"></nav>
+<script>
+// A small working reading journal: log pages, finish and start books, browse the shelf, see the month,
+// keep passages. Everything stays in this browser. The sample date is fixed, so captures are repeatable.
+const KEY='screenloom-demo-journal',$=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// Public-domain books; the covers are drawn here.
+const art={
+ moby:'<rect width="200" height="300" fill="#1F3A55"/><circle cx="132" cy="92" r="46" fill="#F1E6CF"/><path d="M0 188q25-22 50 0t50 0 50 0 50 0v112H0z" fill="#3E6C8A"/><path d="M0 214q25-22 50 0t50 0 50 0 50 0v86H0z" fill="#2C5472"/><path d="M0 242q25-22 50 0t50 0 50 0 50 0v58H0z" fill="#18304A"/><path d="M58 196c4-22 0-34-22-44 18-4 30 0 34 12 4-12 16-16 34-12-22 10-26 22-22 44z" fill="#F1E6CF"/><text x="20" y="38" font-size="23" fill="#F1E6CF">Moby-Dick</text><text x="20" y="282" font-size="12" fill="#F1E6CF">Herman Melville</text>',
+ walden:'<rect width="200" height="300" fill="#D8A548"/><path d="M0 170h200v130H0z" fill="#41634C"/><path d="M40 170a60 60 0 0 1 120 0z" fill="#B5472F"/><path d="M52 186h96M66 202h68M80 218h40" stroke="#B5472F" stroke-width="7" stroke-linecap="round"/><text x="20" y="40" font-size="25" fill="#2B2A1C">Walden</text><text x="20" y="282" font-size="12" fill="#F3E7CB">Henry David Thoreau</text>',
+ persuasion:'<rect width="200" height="300" fill="#C9808A"/><path d="M100 78c-34 26-50 62-50 104h100c0-42-16-78-50-104z" fill="#F5E3DC"/><path d="M50 182h100l-14 32H64z" fill="#6A2437"/><path d="M100 60v122" stroke="#6A2437" stroke-width="4"/><text x="20" y="40" font-size="23" fill="#3F1320">Persuasion</text><text x="20" y="282" font-size="12" fill="#3F1320">Jane Austen</text>',
+ frank:'<rect width="200" height="300" fill="#23262B"/><path d="M118 66 62 176h36l-18 76 62-112h-38z" fill="#DCE27A"/><text x="20" y="40" font-size="21" fill="#EDEBDD">Frankenstein</text><text x="20" y="282" font-size="12" fill="#EDEBDD">Mary Shelley</text>'};
+const plain=t=>`<rect width="200" height="300" fill="#36543F"/><text x="20" y="40" font-size="21" fill="#F3EBDA">${esc(t.slice(0,16))}</text>`;
+const cover=(k,t='')=>`<span class="cover"><svg viewBox="0 0 200 300" font-family="Georgia,serif" preserveAspectRatio="none" aria-hidden="true">${art[k]||plain(t)}</svg></span>`;
+const L='#F3EBDA',D='#25241F';
+const spines=[['Middlemarch',46,176,'#36543F',L],['Dracula',30,150,'#8E2F2B',L],['Emma',28,142,'#E2B9A6',D],['Jane Eyre',36,164,'#2B4560',L],['Walden',26,138,'#D8A548',D],['The Time Machine',28,158,'#DDD5C2',D],['Ulysses',48,180,'#3B7F86',L],['Persuasion',32,152,'#C9808A',D],
+['Bleak House',46,172,'#4B3A52',L],['Kim',24,136,'#DCE0C8',D],['Little Women',38,160,'#B5552F',L],['Villette',30,168,'#27303A',L],['Candide',24,134,'#E0B04E',D],['Heidi',28,146,'#7E9C78',D],['The Moonstone',36,174,'#A9C0CC',D],['Cranford',30,150,'#6A2437',L],
+['Don Quixote',48,178,'#A8452C',L],['Lady Susan',26,144,'#E7DCC9',D],['North and South',34,166,'#4E6E86',L],['Frankenstein',34,156,'#23262B',L],['Silas Marner',28,148,'#C3A2A8',D],['Oliver Twist',36,170,'#3F6148',L],['Germinal',30,154,'#CF9A3D',D],['Orlando',28,162,'#39508A',L]];
+const seed={book:{art:'moby',title:'Moby-Dick',author:'Herman Melville',total:654,page:212},finished:[],log:{1:18,2:24,3:0,4:31,5:42,6:38,7:12,8:20,9:0,10:26,11:15,12:47,13:52,14:22,15:9,16:28,17:33,18:0,19:44,20:58,21:30,22:14},
+ lines:[['moby','It is not down in any map; true places never are.','Moby-Dick, page 61'],['frank','Beware; for I am fearless, and therefore powerful.','Frankenstein, page 173'],['persuasion','You pierce my soul. I am half agony, half hope.','Persuasion, page 237'],['walden','Simplify, simplify.','Walden, page 87']]};
+let s;try{s=JSON.parse(localStorage.getItem(KEY))||seed}catch{s=seed}
+let tab='Reading';const today=22,save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const views={
+ Reading:()=>{const b=s.book;if(!b)return `<h1>Next book</h1><p class="sub">What are you reading now?</p><form data-start><label>Title<input name="title" required maxlength="40"></label><label>Author<input name="author" maxlength="40"></label><label>Pages<input name="total" type="number" min="1" max="9999" required></label><button class="log">Start reading</button></form>`;return `<div class="now">${cover(b.art,b.title)}<h1>${esc(b.title)}</h1><p class="sub">${esc(b.author)}</p><div class="prog"><b>Page ${b.page}</b><span>${b.total-b.page} to go</span></div><div class="track" role="progressbar" aria-label="Progress" aria-valuenow="${b.page}" aria-valuemax="${b.total}"><i style="width:${b.page/b.total*100}%"></i></div><button class="log" data-log>Log 10 pages</button><button class="quiet" data-finish>I finished it</button></div>`},
+ Shelf:()=>{const all=[...spines,...s.finished.map(t=>[t,38,164,'#1F3A55',L])];return `<h1>Shelf</h1><p class="sub">${all.length} books finished</p>${Array.from({length:Math.ceil(all.length/8)},(_,i)=>i*8).map(i=>`<div class="shelf">${all.slice(i,i+8).map(([t,w,h,c,k])=>`<div class="spine" style="--w:${w}px;--h:${h}px;--c:${c};--t:${k}">${esc(t)}</div>`).join('')}</div>`).join('')}`},
+ Month:()=>{const v=Object.values(s.log),max=Math.max(...v);return `<h1>December</h1><p class="sub">2026</p><div class="cal week">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}<div></div>${Array.from({length:31},(_,i)=>{const n=s.log[i+1],p=n?18+n/max*82:0;return `<div class="day${n===undefined?' off':''}${p>52?' dark':''}${i+1===today?' today':''}" style="--p:${p}%">${i+1}</div>`}).join('')}</div><div class="sum"><div><b>${v.reduce((a,b)=>a+b,0)}</b><span>pages</span></div><div><b>${v.filter(Boolean).length}</b><span>days read</span></div><div><b>${max}</b><span>best day</span></div></div>`},
+ Lines:()=>`<h1>Lines</h1><p class="sub">Passages you kept</p>${s.lines.map(([k,q,w])=>`<div class="pass">${cover(k)}<div><p>${esc(q)}</p><span>${esc(w)}</span></div></div>`).join('')}<form class="keep" data-keep><input name="line" aria-label="A line to keep" placeholder="A line to keep" required maxlength="160"><button>Keep</button></form>`};
+const icon={Reading:'M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.600 5-2 8-2V4c-3 0-6 .4-8 2zm0 0v14',Shelf:'M5 4v16M9 4v16M13 4v16M17 5l3 15M3 20h18',Month:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',Lines:'M5 7h14M5 12h14M5 17h8'};
+function draw(){$('#app').innerHTML=views[tab]();$('#nav').innerHTML=Object.keys(views).map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':''}><svg class="i" viewBox="0 0 24 24"><path d="${icon[t]}"/></svg>${t}</button>`).join('')}
+onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab)tab=b.dataset.tab;else if('log' in b.dataset){const n=Math.min(10,s.book.total-s.book.page);s.book.page+=n;s.log[today]+=n;save()}else if('finish' in b.dataset){s.finished.push(s.book.title);s.book=null;tab='Shelf';save()}else return;draw()};
+onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if('start' in e.target.dataset)s.book={title:v.title.trim(),author:v.author.trim(),total:+v.total,page:0};else s.lines.push([s.book?.art,v.line.trim(),s.book?`${s.book.title}, page ${s.book.page}`:'No book open']);save();draw()};draw();
+</script>
+</html>

@@ -75,11 +75,10 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["footer"],
         "properties": {
           "direction": { "enum": ["ltr", "rtl"], "default": "ltr" },
           "fontFamily": { "type": "string", "minLength": 1 },
-          "footer": { "$ref": "#/$defs/line" },
+          "footer": { "$ref": "#/$defs/line", "description": "Required when any card uses classic, spotlight, split or minimal." },
           "appLanguageNotice": {
             "$ref": "#/$defs/line",
             "description": "Required when any capture's uiLocale differs from this marketing locale."
@@ -135,6 +134,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "tone": { "enum": ["tint", "deep", "base"] },
             "theme": { "enum": ["dark", "light"] },
             "background": { "enum": ["rings", "grid", "glow", "plain"] },
             "align": { "enum": ["start", "center"] }
@@ -199,7 +199,8 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "template": { "enum": ["classic", "spotlight", "split", "minimal"], "default": "classic" },
+        "template": { "enum": ["hero", "page", "closeup", "classic", "spotlight", "split", "minimal"], "default": "classic" },
+        "tone": { "enum": ["tint", "deep", "base"], "default": "tint", "description": "Card color for hero, page and closeup, made from the app's own background and accent." },
         "theme": { "enum": ["dark", "light"] },
         "background": { "enum": ["rings", "grid", "glow", "plain"] },
         "device": { "enum": ["frame", "bare", "outline"] },

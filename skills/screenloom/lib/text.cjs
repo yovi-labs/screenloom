@@ -1,7 +1,7 @@
 // Typesetting with real glyph metrics: fit each line to its column, enforce
 // minimum sizes, canvas bounds and measured WCAG contrast, and record it all.
 const { assert, xml, f, singleLine } = require("./util.cjs");
-const { contrast, requiredContrast } = require("./color.cjs");
+const { contrast, requiredContrast, rgbToHex } = require("./color.cjs");
 
 function measureText(text, family, size, weight, letterSpacing, fontOptions, Resvg) {
   const spacing = letterSpacing ? ` letter-spacing="${f(letterSpacing)}"` : "";
@@ -22,10 +22,10 @@ class TextSetter {
    * @param {number} o.typeScale design px -> canvas px
    * @param {number} o.width canvas width
    * @param {number} o.height canvas height
-   * @param {string} o.background default contrast background
    */
   constructor(o) {
     Object.assign(this, o);
+    this.lines = [];
     this.contrast = [];
     this.sizes = [];
     this.rects = [];
@@ -38,7 +38,7 @@ class TextSetter {
    */
   place(text, opts) {
     if (!text) return null;
-    const { label, color, contrastBg = this.background, desired, min, maxWidth, weight, x, y, anchor, letterSpacing = 0 } = opts;
+    const { label, color, contrastBg, desired, min, maxWidth, weight, x, y, anchor, letterSpacing = 0 } = opts;
     const { fontOptions, Resvg, typeScale } = this;
     assert(singleLine(text), `${label}: expected a single text line`);
     const family = this.pickFamily ? this.pickFamily(text) : this.family;
@@ -50,16 +50,6 @@ class TextSetter {
     if (fitted < size) box = measureText(text, family, fitted, weight, letterSpacing, fontOptions, Resvg);
     assert(box.width <= maxWidth + 0.75, `${label}: text does not fit the available width`, "E_LAYOUT");
 
-    const amount = contrast(color, contrastBg);
-    const required = requiredContrast(fitted, weight);
-    this.contrast.push({ label, fg: color, bg: contrastBg, ratio: Number(amount.toFixed(2)), required, size: Number(fitted.toFixed(1)) });
-    assert(
-      amount + 1e-9 >= required,
-      `Contrast too low for ${label}: ${color} on ${contrastBg} is ${amount.toFixed(2)}:1; ${required}:1 is needed for ${f(fitted)}px ${
-        weight >= 700 ? "bold" : "regular"
-      } text. Adjust brand.colors or run: screenloom palette.`,
-      "E_CONTRAST"
-    );
     this.sizes.push({ label, size: Number(fitted.toFixed(2)) });
 
     const top = y + box.top;
@@ -67,7 +57,9 @@ class TextSetter {
     assert(top >= 0 && bottom <= this.height, `${label}: text leaves the canvas; choose another template or shorten the copy`, "E_LAYOUT");
     const left = anchor === "middle" ? x - box.width / 2 : anchor === "end" ? x - box.width : x;
     assert(left >= 0 && left + box.width <= this.width, `${label}: text leaves the canvas horizontally; shorten the copy`, "E_LAYOUT");
-    this.rects.push({ label, left, top, width: box.width, height: box.height });
+    const rect = { label, left, top, width: box.width, height: box.height };
+    this.rects.push(rect);
+    this.lines.push({ rect, color, contrastBg, fitted, weight });
 
     const spacing = letterSpacing ? ` letter-spacing="${f(letterSpacing)}"` : "";
     return {
@@ -77,6 +69,48 @@ class TextSetter {
       size: fitted,
       width: box.width,
     };
+  }
+
+  /**
+   * Measure every placed line against the least favorable background pixel
+   * behind it, or its own `contrastBg` surface, and fail below the WCAG minimum.
+   * shortcut: the device shadow is not part of `backgroundSvg`; include it if copy moves closer to the device.
+   * @param {string} backgroundSvg the card's background layers, without copy or capture
+   */
+  checkContrast(backgroundSvg) {
+    // Quarter size is fast and blends 2px decoration lines instead of treating them as a surface.
+    const image = new this.Resvg(backgroundSvg, { fitTo: { mode: "zoom", value: 0.25 }, font: { loadSystemFonts: false } }).render();
+    const { width, height, pixels } = image;
+    const worstBehind = (rect, color) => {
+      const seen = new Set();
+      let worst = null;
+      const right = Math.min(width, Math.ceil((rect.left + rect.width) / 4));
+      const bottom = Math.min(height, Math.ceil((rect.top + rect.height) / 4));
+      for (let y = Math.floor(rect.top / 4); y < bottom; y++)
+        for (let x = Math.floor(rect.left / 4); x < right; x++) {
+          const i = (y * width + x) * 4;
+          const key = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2];
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const bg = rgbToHex([pixels[i], pixels[i + 1], pixels[i + 2]]);
+          if (!worst || contrast(color, bg) < contrast(color, worst)) worst = bg;
+        }
+      return worst;
+    };
+    for (const { rect, color, contrastBg, fitted, weight } of this.lines) {
+      const { label } = rect;
+      const bg = contrastBg ?? worstBehind(rect, color);
+      const amount = contrast(color, bg);
+      const required = requiredContrast(fitted / this.typeScale + 1e-6, weight);
+      this.contrast.push({ label, fg: color, bg, ratio: Number(amount.toFixed(2)), required, size: Number(fitted.toFixed(1)) });
+      assert(
+        amount + 1e-9 >= required,
+        `Contrast too low for ${label}: ${color} on ${bg} is ${amount.toFixed(2)}:1; ${required}:1 is needed for ${f(fitted)}px ${
+          weight >= 700 ? "bold" : "regular"
+        } text. Adjust brand.colors, use design.background "plain", or run: screenloom palette.`,
+        "E_CONTRAST"
+      );
+    }
   }
 
   /** Fail if any placed line intersects `outer` ({left, top, right, bottom}). */
